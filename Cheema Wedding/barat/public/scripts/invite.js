@@ -28,7 +28,7 @@
   dir.textContent = C.directionsLabel || "Get directions";
   dir.href = "https://www.google.com/maps/dir/?api=1&destination=" +
     encodeURIComponent(C.mapsDestination || [C.venue, C.place].filter(Boolean).join(", "));
-  $("#photo").src = C.photo || "assets/card/red-thread-reveal.webp";
+  $("#photo").src = C.photo || "assets/card/pairs-reveal.webp";
 
   // ---------- fullscreen / browser-bar / edge-swipe suppression ----------
   // Hide the mobile address bar by nudging the scroll position after load.
@@ -444,63 +444,161 @@
   }
 
   // ---------- scratch to reveal ----------
+  // The foil is three layers: the foil as drawn (cover), what the guest has rubbed away (worn) and the hint's own
+  // light rub (demo), which heals again. Two light strokes are enough: the rest of the foil then rubs itself away.
   const cv = $("#scratch"), ctx = cv.getContext("2d");
-  let scratched = false, moves = 0, coverW = 0;
+  const cover = document.createElement("canvas"), worn = document.createElement("canvas"), demo = document.createElement("canvas");
+  const wctx = worn.getContext("2d"), dctx = demo.getContext("2d");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let scratched = false, finishing = false, touched = false, coverW = 0, cw = 0, ch = 0, dpr = 1, demoA = 0;
   function drawCover() {
-    const r = cv.getBoundingClientRect(); const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const r = cv.getBoundingClientRect();
     if (!r.width || scratched) return;
-    if (Math.abs(r.width - coverW) < 2 && moves > 0) return;      // keep scratch progress on small resizes (phone URL bar)
-    coverW = r.width;
-    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const w = r.width, h = r.height;
-    ctx.globalCompositeOperation = "source-over";
-    const g = ctx.createLinearGradient(0, 0, w * .5, h);              // flat, matt lilac-grey, a breath lighter at the top
+    if (Math.abs(r.width - coverW) < 2 && touched) return;        // keep scratch progress on small resizes (phone URL bar)
+    coverW = cw = r.width; ch = r.height; dpr = Math.min(2, window.devicePixelRatio || 1);
+    [cv, cover, worn, demo].forEach(c => { c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); });
+    const c = cover.getContext("2d"), w = cw, h = ch;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const g = c.createLinearGradient(0, 0, w * .5, h);              // flat, matt lilac-grey, a breath lighter at the top
     g.addColorStop(0, "#d3ccde"); g.addColorStop(.5, "#cec7da"); g.addColorStop(1, "#c6bfd3");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    const sh = ctx.createRadialGradient(w * .4, h * .3, 2, w * .45, h * .4, w * .9);
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+    const sh = c.createRadialGradient(w * .4, h * .3, 2, w * .45, h * .4, w * .9);
     sh.addColorStop(0, "rgba(255,255,255,.14)"); sh.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = sh; ctx.fillRect(0, 0, w, h);
+    c.fillStyle = sh; c.fillRect(0, 0, w, h);
     [[.3, .2, .5, "255,255,255", .10], [.72, .36, .42, "196,188,214", .16], [.34, .68, .5, "224,214,230", .12], [.66, .82, .4, "190,184,208", .14], [.5, .5, .3, "236,228,240", .08]]
-      .forEach(([x, y, rr, c, a]) => {                               // faint cloudiness, like brushed foil
-        const m = ctx.createRadialGradient(w * x, h * y, 0, w * x, h * y, w * rr);
-        m.addColorStop(0, `rgba(${c},${a})`); m.addColorStop(1, `rgba(${c},0)`);
-        ctx.fillStyle = m; ctx.fillRect(0, 0, w, h);
+      .forEach(([x, y, rr, col, a]) => {                             // faint cloudiness, like brushed foil
+        const m = c.createRadialGradient(w * x, h * y, 0, w * x, h * y, w * rr);
+        m.addColorStop(0, `rgba(${col},${a})`); m.addColorStop(1, `rgba(${col},0)`);
+        c.fillStyle = m; c.fillRect(0, 0, w, h);
       });
-    ctx.fillStyle = ctx.strokeStyle = "#2f2936"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    c.fillStyle = c.strokeStyle = "#2f2936"; c.textAlign = "center"; c.textBaseline = "middle";
     const words = (C.scratchText || "Scratch to reveal").split(" ");
     const l1 = words.slice(0, 1).join(" "), l2 = words.slice(1).join(" ");
     const font = '"Monsieur La Doulaise", "Pinyon Script", cursive';
-    ctx.font = `100px ${font}`;                                       // both lines one size; the first word spans ~half the oval
-    const fs = Math.min(w * 0.26, 100 * (w * 0.45) / Math.max(1, ctx.measureText(l1).width));
-    ctx.font = `${fs.toFixed(1)}px ${font}`;
-    ctx.lineWidth = Math.max(.4, fs * 0.012);                          // the hairline script reads a little firmer, as in print
-    [[l1, 0.448], [l2, 0.568]].forEach(([t, y]) => { ctx.fillText(t, w / 2, h * y); ctx.strokeText(t, w / 2, h * y); });
+    c.font = `100px ${font}`;                                       // both lines one size; the first word spans ~half the oval
+    const fs = Math.min(w * 0.26, 100 * (w * 0.45) / Math.max(1, c.measureText(l1).width));
+    c.font = `${fs.toFixed(1)}px ${font}`;
+    c.lineWidth = Math.max(.4, fs * 0.012);                          // the hairline script reads a little firmer, as in print
+    [[l1, 0.448], [l2, 0.568]].forEach(([t, y]) => { c.fillText(t, w / 2, h * y); c.strokeText(t, w / 2, h * y); });
+    paint();
   }
-  function scratchAt(e) {
-    const r = cv.getBoundingClientRect();
-    const x = e.clientX - r.left, y = e.clientY - r.top;
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.beginPath(); ctx.arc(x, y, r.width * 0.09, 0, Math.PI * 2); ctx.fill();
-    if (++moves % 12 === 0) checkCleared();
+  function paint() {                                                 // foil, minus what is rubbed away, minus the hint's rub
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "copy"; ctx.drawImage(cover, 0, 0);
+    ctx.globalCompositeOperation = "destination-out"; ctx.drawImage(worn, 0, 0);
+    if (demoA > 0) { ctx.globalAlpha = demoA; ctx.drawImage(demo, 0, 0); ctx.globalAlpha = 1; }
   }
-  function checkCleared() {
-    const { width: w, height: h } = cv;
-    const data = ctx.getImageData(0, 0, w, h).data;
-    let clear = 0, tot = 0;
-    for (let i = 3; i < data.length; i += 4 * 37) { tot++; if (data[i] < 40) clear++; }
-    if (clear / tot > 0.42) {
-      scratched = true;
-      cv.classList.add("done");
-      // reveal the save-the-date block once the photo is uncovered
-      const sd = $("#saveDate");
-      if (sd) { sd.classList.add("show"); sd.setAttribute("aria-hidden", "false"); }
+  function rub(c, x0, y0, x1, y1, rad) {                             // one pass of a fingertip, in page pixels
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.lineCap = c.lineJoin = "round"; c.lineWidth = rad * 2; c.strokeStyle = "#000";
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 + .01, y1); c.stroke();
+  }
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  function along(pts, f) {                                           // the point a fraction f of the way along a path
+    const len = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
+    let d = clamp01(f) * len.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < len.length; i++) {
+      if (d <= len[i] || i === len.length - 1) { const k = len[i] ? Math.min(1, d / len[i]) : 0; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k]; }
+      d -= len[i];
     }
+    return pts[0];
   }
-  let down = false;
-  cv.addEventListener("pointerdown", e => { down = true; cv.setPointerCapture(e.pointerId); scratchAt(e); });
+  function trace(pts, f0, f1, each) {                                // walk a path from f0 to f1 in short steps
+    const n = Math.max(1, Math.ceil((f1 - f0) * 90));
+    for (let i = 1, a = along(pts, f0); i <= n; i++) { const b = along(pts, f0 + (f1 - f0) * i / n); each(a, b); a = b; }
+  }
+
+  // a guest's own strokes
+  let down = false, last = null, strokes = 0, travel = 0, strokeTravel = 0;
+  function scratchAt(e) {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, rad = r.width * 0.09;
+    const p = last || [x, y];
+    rub(wctx, p[0], p[1], x, y, rad);
+    ctx.globalCompositeOperation = "destination-out"; rub(ctx, p[0], p[1], x, y, rad);
+    const d = Math.hypot(x - p[0], y - p[1]); travel += d; strokeTravel += d; last = [x, y];
+    if (travel > r.width * 1.4) finish();                            // one long back-and-forth counts as two strokes
+  }
+  function lift() {
+    if (!down) return;
+    down = false; last = null;
+    if (strokeTravel > cw * 0.18) strokes++;                         // a real stroke, not a tap
+    if (strokes >= 2) finish();
+  }
+  function finish() {                                                // the rest of the foil rubs itself away
+    if (finishing || scratched) return;
+    finishing = true;
+    const end = () => {
+      scratched = true; cv.classList.add("done");
+      const sd = $("#saveDate");                                     // reveal the save-the-date block once the photo is uncovered
+      if (sd) { sd.classList.add("show"); sd.setAttribute("aria-hidden", "false"); }
+    };
+    if (calm.matches) return end();
+    const rows = 9, path = [];
+    for (let i = 0; i <= rows; i++) path.push(i % 2 ? [cw * 1.04, ch * (i / rows - .04)] : [-cw * .04, ch * (i / rows + .04)]);
+    let f0 = 0;
+    animate(1150, t => {
+      const f = easeIO(t);
+      trace(path, f0, f, (a, b) => { rub(wctx, a[0], a[1], b[0], b[1], cw * .13); });
+      f0 = f; paint();
+    }).then(end);
+  }
+  cv.addEventListener("pointerdown", e => {
+    touched = true; stopHint();
+    down = true; last = null; strokeTravel = 0;
+    try { cv.setPointerCapture(e.pointerId); } catch { /* an old browser: scratching still works */ }
+    scratchAt(e);
+  });
   cv.addEventListener("pointermove", e => { if (down) scratchAt(e); });
-  ["pointerup", "pointercancel", "pointerleave"].forEach(ev => cv.addEventListener(ev, () => { down = false; }));
+  ["pointerup", "pointercancel", "pointerleave"].forEach(ev => cv.addEventListener(ev, lift));
+
+  // the hint: when the foil scrolls into view a finger rubs it lightly, then the foil heals; it repeats until the guest touches it
+  const hand = document.createElement("span");
+  hand.className = "scratch-hand"; hand.setAttribute("aria-hidden", "true");
+  hand.innerHTML = `<svg viewBox="0 0 24 24" focusable="false"><path d="M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>`;
+  cv.parentElement.appendChild(hand);
+  const HINT = [[.30, .705], [.66, .662], [.36, .742], [.70, .700], [.44, .780], [.71, .742]];   // a light zigzag under the words
+  let hintRun = 0, inView = false;
+  const hintPath = () => HINT.map(([x, y]) => [x * cw, y * ch]);
+  function placeHand(p) {                                            // the fingertip sits on the point
+    const hw = hand.offsetWidth;
+    hand.style.transform = `translate(${(p[0] - hw * .48).toFixed(1)}px, ${(p[1] - hw * .26).toFixed(1)}px)`;
+  }
+  function stopHint() {
+    hintRun++; hand.classList.remove("on");
+    if (demoA > 0) { demoA = 0; paint(); }
+  }
+  async function playHint() {
+    const run = ++hintRun, live = () => run === hintRun && inView && !touched && !scratched;
+    await wait(1100);                                                // let the cameo settle into view first
+    while (live() && cw) {
+      const path = hintPath();
+      dctx.setTransform(1, 0, 0, 1, 0, 0); dctx.clearRect(0, 0, demo.width, demo.height);
+      demoA = 1; placeHand(path[0]); hand.classList.add("on");
+      await wait(450); if (!live()) break;
+      let f0 = 0;
+      await animate(1400, t => {
+        if (!live()) return;
+        const f = easeIO(t);
+        trace(path, f0, f, (a, b) => rub(dctx, a[0], a[1], b[0], b[1], cw * .05));
+        f0 = f; placeHand(along(path, f)); paint();
+      });
+      if (!live()) break;
+      await wait(500); if (!live()) break;
+      hand.classList.remove("on");
+      await animate(800, t => { if (live()) { demoA = 1 - t; paint(); } });   // the foil heals
+      if (!live()) break;
+      await wait(2600);
+    }
+    if (run === hintRun) stopHint();
+  }
+  if ("IntersectionObserver" in window && !calm.matches) {
+    new IntersectionObserver(es => {
+      const now = es[es.length - 1].isIntersecting;
+      if (now === inView) return;
+      inView = now;
+      if (inView && !touched && !scratched) playHint(); else stopHint();
+    }, { threshold: 0.6 }).observe(cv.parentElement);
+  }
 
   // Open an editable event; guests choose their notification before saving.
   const eventStart = new Date(C.countdownTo);

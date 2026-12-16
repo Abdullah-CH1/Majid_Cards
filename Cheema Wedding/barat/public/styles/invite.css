@@ -178,6 +178,11 @@ body.scrolled .scroll-hint { opacity: 0 !important; transform: translateY(8px) !
 .cameo canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; transition: opacity .9s ease; }
 .cameo canvas.done { opacity: 0; pointer-events: none; }
 
+/* the hint on the foil: a finger that rubs it lightly (scripts/invite.js) */
+.scratch-hand { position: absolute; left: 0; top: 0; width: 27%; line-height: 0; pointer-events: none; opacity: 0; transition: opacity .35s ease; will-change: transform, opacity; }
+.scratch-hand.on { opacity: 1; }
+.scratch-hand svg { display: block; width: 100%; height: auto; fill: #5b4325; stroke: #fbf4e6; stroke-width: 1.1; paint-order: stroke; filter: drop-shadow(0 1px 2px rgba(60,40,15,.4)); }
+
 /* save-the-date reveal: a compact ivory card below the cameo, fades in once the scratch is cleared */
 .save-date {
   position: relative; flex: 0 0 auto;
