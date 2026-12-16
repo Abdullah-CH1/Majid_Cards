@@ -1,5 +1,4 @@
 /*
-!/public/
-!/public/**
+!/public
 !/build-share.cjs
 !/vercel.json

@@ -17,3 +17,5 @@ Thumbs.db
 .DS_Store
 !/tools_theme/
 /tools_theme/originals/
+
+.vercel
