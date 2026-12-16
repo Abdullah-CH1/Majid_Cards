@@ -1,0 +1,169 @@
+/* Walima colour theme: BLUSH ROSE & ROSE-GOLD (loaded after every other stylesheet)
+   The Barat uses the same design in ivory & gold; this file only changes colour.
+   Palette
+     ink (rosewood)      #4a2a31   soft ink #6e4a4f
+     rose-gold metal     #8c5547 (deep)  #b77a68 (mid)  #e6b8a5 (light)  #f7dccd (highlight)
+     accent lines/text   #925a50
+     blush paper         #f6e7e3   deeper blush #ecd4ce   shadow blush #d9b9b2
+   Artwork images are recoloured by walima/tools_theme/recolor.py (same file names). */
+
+:root {
+  --ink: #4a2a31;
+  --ink-soft: #6e4a4f;
+  --gold: #925a50;
+  --paper: #f6e7e3;
+  --page: var(--paper);
+  --rg-deep: #8c5547;
+  --rg-mid: #b77a68;
+  --rg-light: #e6b8a5;
+  /* grey/silver artwork drawn at runtime (bow, ticket, pearls, scratch, sketch) -> rose-gold */
+  --gild: grayscale(1) sepia(.62) hue-rotate(-28deg) saturate(1.25) brightness(1.02);
+  background: #c9a19c;
+}
+html { background: #b98f8a; }
+body { background: radial-gradient(ellipse at 50% 30%, #f8ebe8, #c9a29d 85%) fixed; }
+body::before { border-color: rgba(120,70,70,.2); border-top-color: rgba(120,70,70,.7); }
+.card-sec { background: #e3c9c3; }
+
+/* card wording */
+.card-text { text-shadow: 0 1px 0 rgba(255,245,243,.35); }
+.c-host-name { color: #4a2a31; }
+.c-name { color: #4f2b33; }
+.c-translation::after { background: #a56d60; }
+.c-sched-dots { background-image: radial-gradient(circle, #8c5547 38%, transparent 45%); }
+.card-sheen stop { stop-color: #fff3f1; }
+
+/* scroll cue */
+.sh-text { color: #8c5547; background: rgba(248,234,230,.82); border-color: rgba(160,100,88,.38); box-shadow: 0 2px 8px rgba(90,45,45,.12); }
+.sh-line { background: linear-gradient(rgba(140,85,71,.15), rgba(140,85,71,.55)); }
+.sh-line i { background: #a5685a; }
+.scroll-hint::after { border-color: #a5685a; }
+
+/* opening */
+.env-shadow { background: linear-gradient(#2e1a1ded, #3a2125bd 26%, #4a2b2f80 52%, transparent 82%); }
+.tap-hint { color: #fbecea; background-color: #6e4048d9; border-color: #e9c3bb; }
+/* the gold seal on blush: a warmer, rosier glow around it so it belongs to the paper */
+.seal::before { border-color: rgba(232,176,150,.75); box-shadow: 0 0 14px rgba(236,180,160,.5), inset 0 0 8px rgba(255,230,220,.3); }
+
+/* countdown: a band of rose-gold satin */
+.cd-sec {
+  background: linear-gradient(103deg, #8a5249, #a76d61 48%, #87504a);
+  border-color: #ecc7bc;
+  box-shadow: inset 0 2px 7px #4a262566, inset 0 9px 14px -10px rgba(60,25,30,.55);
+}
+.cd-sec::before { filter: grayscale(1); opacity: .5; }
+.cd-title, .cd-soon { color: #fbe9e3; text-shadow: 0 1px 2px #4f2a2c; }
+.ticket, .cd-cell i { color: #4a2a31; }
+.cd-cell b { color: #4a2a31; }
+
+/* pearl + scratch */
+.pearl-sec { background: #e4c6bf url("../assets/card/ivory-pearl.webp") center / cover; }
+.cameo {
+  background: var(--paper);
+  box-shadow: 0 0 0 calc(var(--u) * .4) #fff0ea, 0 0 0 calc(var(--u) * .85) #b7806d,
+    0 0 0 calc(var(--u) * 1.3) #f3d6ca, 0 0 0 calc(var(--u) * 2.55) #d3a593,
+    0 0 0 calc(var(--u) * 2.8) #94604f, 0 5px 12px calc(var(--u) * 2) #6a3a3a4d;
+}
+.save-date { background: linear-gradient(180deg, rgba(255,245,242,.97), rgba(246,231,227,.97)); border-color: rgba(176,110,96,.34);
+  box-shadow: 0 calc(var(--u) * .8) calc(var(--u) * 2.4) rgba(80,35,35,.13), inset 0 1px 0 rgba(255,255,255,.55); }
+.save-date::before { background: linear-gradient(135deg, #f6d2c2, #c08470 55%, #8c5547); border-color: #8c5547; box-shadow: 0 1px 2px rgba(80,35,35,.35); }
+.sd-btn { background: linear-gradient(100deg, #8c5547, #a86f5f 50%, #87503f); color: #fff3ee; box-shadow: 0 calc(var(--u) * .9) calc(var(--u) * 2.6) rgba(90,40,35,.28); }
+
+/* location */
+.loc-sec { background: var(--paper); color: var(--ink); }
+.loc-venue, .loc-place, .loc-text, .foot { color: var(--ink); }
+.loc-place { color: #6a3f43; }
+.loc-text { color: #573438; }
+.loc-sketch { filter: var(--gild); }
+/* the little street map: a quiet blush monochrome, pin and route in rose-gold */
+.loc-map-art { filter: grayscale(.82) sepia(.32) hue-rotate(-32deg) saturate(1.15) brightness(1.02); }
+.loc-kicker::before { background: linear-gradient(90deg, transparent, rgba(140,85,71,.55)); }
+.loc-kicker::after { background: linear-gradient(90deg, rgba(140,85,71,.55), transparent); }
+.loc-map { background: #f8e9e5; border-color: rgba(140,85,71,.3);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 1px 2px rgba(74,42,49,.12), 0 calc(var(--u) * 1.4) calc(var(--u) * 4) rgba(74,42,49,.17); }
+.loc-map::after { border-color: rgba(140,85,71,.24); }
+.loc-addr { background: rgba(255,247,245,.97); border-color: rgba(140,85,71,.38); box-shadow: 0 calc(var(--u) * .6) calc(var(--u) * 1.8) rgba(74,42,49,.18); }
+.loc-addr.is-manual { background: #f3d9d1; box-shadow: 0 0 0 calc(var(--u) * 1.6) #f3d9d1, 0 0 0 calc(var(--u) * 1.6 + 1px) rgba(140,85,71,.45); }
+.btn-dir { color: var(--ink); border-color: var(--gold); box-shadow: inset 0 0 0 calc(var(--u) * .8) var(--paper), inset 0 0 0 calc(var(--u) * .8 + 1px) var(--gold); }
+.btn-dir:hover, .btn-dir:active { background: #f0d8d2; }
+.loc-sec .btn-dir, .loc-sec .btn-dir:hover, .loc-sec .btn-dir:active {
+  color: #fff3ee; border-color: #5e3530;
+  background: linear-gradient(180deg, #b07465 0%, #925a50 52%, #7a463d 100%);
+  box-shadow: inset 0 0 0 2px #925a50, inset 0 0 0 3px rgba(246,206,190,.45), inset 0 1px 0 3px rgba(255,228,218,.2),
+    0 1px 2px rgba(74,42,49,.28), 0 calc(var(--u) * 1.1) calc(var(--u) * 2.8) rgba(74,42,49,.3);
+  text-shadow: 0 1px 0 rgba(60,25,25,.35);
+}
+.loc-sec .btn-dir::after { background: linear-gradient(105deg, transparent 10%, rgba(255,226,214,.34) 50%, transparent 90%); }
+.loc-copy { color: #7a463d; background: rgba(255,247,245,.65); border-color: var(--gold);
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px rgba(140,85,71,.3), 0 1px 2px rgba(74,42,49,.08); }
+.loc-copy:hover { background-color: #f6e0da; }
+.loc-copy:active { background-color: #f0d5ce; }
+.loc-toast { background: rgba(74,42,49,.94); color: #f9e9e5; border-color: rgba(236,196,186,.4); box-shadow: 0 6px 18px rgba(60,25,30,.28); }
+
+/* save-the-date (tassel scroll) */
+.sd-sec { --sd-gold: #925a50;
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 30%, rgba(255,246,244,.75), transparent 70%),
+    linear-gradient(180deg, #ecd2cc 0, var(--paper) calc(var(--u) * 30)); }
+.sd-kicker::before, .sd-kicker::after { background: rgba(146,90,80,.5); }
+/* the rods, tassel, ornament and petals are drawn in JS in gold: turned rose-gold here */
+.sd-rodsvg, .sd-tsvg, .sd-orn { filter: hue-rotate(-24deg) saturate(.92); }
+.sd-paper {
+  background:
+    linear-gradient(90deg, rgba(130,72,66,.16), rgba(130,72,66,.03) 5%, transparent 12%, transparent 88%, rgba(130,72,66,.03) 95%, rgba(130,72,66,.16)),
+    radial-gradient(ellipse 80% 60% at 50% 45%, #fff6f4, #f6e4df 75%, #efd6cf);
+  box-shadow: 0 calc(var(--u) * .3) calc(var(--u) * 1.4) rgba(80,35,35,.18); }
+.sd-paper::before { background: linear-gradient(rgba(90,45,45,.22), transparent); }
+.sd-paper::after { background: linear-gradient(transparent, rgba(90,45,45,.24)); }
+.sd-panel { border-color: rgba(146,90,80,.6); }
+.sd-panel::before { border-color: rgba(146,90,80,.38); }
+.sd-month, .sd-sec .cd-soon { color: #84504a; }
+.sd-daynum::before, .sd-daynum::after { background: linear-gradient(90deg, transparent, rgba(146,90,80,.7)); }
+.sd-hand { fill: #6e3f3e; stroke: #fbefec; filter: drop-shadow(0 1px 2px rgba(80,35,35,.35)); }
+.sd-sec .ticket { filter: grayscale(1) sepia(.4) hue-rotate(-30deg) saturate(1.1) brightness(1.04) drop-shadow(0 3px 5px rgba(80,35,35,.25)); }
+.sd-cta { border-color: #6e3f36;
+  background: linear-gradient(100deg, #8c5547 0%, #ab7262 50%, #87503f 100%); color: #fff3ee;
+  box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 2.8) rgba(90,40,35,.3), inset 0 1px 0 rgba(255,226,214,.35); }
+.sd-cta:focus-visible { outline-color: #ab7262; }
+.sd-ics { color: #6a3f43; text-decoration-color: rgba(146,90,80,.45); }
+.sd-ics:hover { color: var(--ink); }
+
+/* the day (drapes + timeline) */
+.day-sec { background:
+    radial-gradient(ellipse 90% 60% at 30% 18%, rgba(255,247,245,.9), rgba(255,247,245,0) 70%),
+    radial-gradient(ellipse 120% 80% at 50% 110%, rgba(214,170,160,.28), rgba(214,170,160,0) 60%),
+    var(--paper);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 10px 14px -12px rgba(100,50,50,.28); }
+.dp-cast { fill: #8c5547; }
+.dp-cloth { fill: #f5e0db; }
+.dp-valley polygon { fill: #b98a84; }
+.dp-ridge polygon { fill: #fff6f4; }
+.dp-pinch { fill: #ad7d77; }
+.dp-swell { fill: #fff7f5; }
+.dp-crease { fill: #93605a; }
+.dp-hem { stroke: #a6766e; }
+.dp-rim-dark { stroke: #c09690; }
+.dp-rim-lit { stroke: #fff8f6; }
+.dp-tie { fill: #f3dcd6; }
+.dp-cord, .dp-hang { stroke: #e9c0b2; }
+.dp-twist { stroke: #b77a68; }
+.dp-knot, .dp-thead, .dp-neck, .dp-skirt { fill: #e6b8a5; }
+.dp-threads { stroke: #a86b58; }
+.day-title, .day-sec h2 { color: #4f2b33; }
+.day-sub { color: #6e4a4f; }
+.day-rule i { background: linear-gradient(90deg, rgba(146,90,80,0), rgba(146,90,80,.75)); }
+.day-line { background: rgba(146,90,80,.14); }
+.day-line-ink { background: linear-gradient(rgba(146,90,80,0), rgba(146,90,80,.8) calc(var(--u) * 4), rgba(146,90,80,.8) calc(100% - var(--u) * 4), rgba(146,90,80,0)); }
+.day-note { color: #7a5458; }
+.day-end { color: #4f2b33; }
+
+/* closing note */
+.end-sec { background: var(--paper); }
+.end-rule::before { background: linear-gradient(90deg, transparent, rgba(146,90,80,.5)); }
+.end-rule::after { background: linear-gradient(90deg, rgba(146,90,80,.5), transparent); }
+.end-rule i { border-color: #a5685a; }
+.end-note { color: #4f2b33; }
+.end-flourish { filter: hue-rotate(-28deg) saturate(.95) brightness(1.05); }
+
+/* the scratch cover: a cooler blush than the shared --gild so it is not peach */
+#scratch { filter: grayscale(1) sepia(.42) hue-rotate(-40deg) saturate(1.05) brightness(1.03); }

@@ -1,0 +1,143 @@
+/* ============ "The Day": order of the day between embossed ivory drapes ============ */
+.day-sec { position: relative; background: var(--paper, #f7f0e3); color: var(--ink, #3d2c1a); }
+.day-page {
+  position: relative; min-height: var(--view-h, 100vh); overflow: hidden;
+  display: flex; flex-direction: column;
+  /* soft light from the top left on the paper, a faint paper grain on top */
+  background:
+    radial-gradient(ellipse 90% 60% at 30% 18%, rgba(255, 252, 244, .9), rgba(255, 252, 244, 0) 70%),
+    radial-gradient(ellipse 120% 80% at 50% 110%, rgba(214, 196, 166, .28), rgba(214, 196, 166, 0) 60%),
+    var(--paper, #f7f0e3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 10px 14px -12px rgba(90, 68, 38, .28);
+}
+.day-page::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .38; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .3 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---- the drapes (svg built in day.js; 1 unit = 1% of the column) ---- */
+.day-drapes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: visible; }
+.dp-cast { fill: #6b5230; opacity: .2; }
+.dp-cloth { fill: #f3ead9; }
+.dp-valley polygon { fill: #a88d66; }
+.dp-ridge polygon { fill: #fffcf4; }
+.dp-crest polygon { fill: #ffffff; opacity: .9; }
+.dp-pinch { fill: #a68a62; opacity: .32; }
+.dp-swell { fill: #fffdf7; opacity: .55; }
+.dp-crease { fill: #8a6e48; opacity: .45; }
+.dp-hem { fill: none; stroke: #9c815a; stroke-width: 1.4; opacity: .35; }
+.dp-rim { fill: none; stroke-width: .28; }
+.dp-rim-dark { stroke: #b39a74; opacity: .75; }
+.dp-rim-lit { stroke: #fffdf6; stroke-width: .5; opacity: 1; }
+.dp-tie { fill: #f2e8d5; }
+.dp-cord { fill: none; stroke: #efe4cf; stroke-width: 1.5; stroke-linecap: round; }
+.dp-twist { fill: none; stroke: #c9b28e; stroke-width: 1.5; stroke-dasharray: .22 .62; stroke-linecap: butt; opacity: .7; }
+.dp-hang { fill: none; stroke: #efe4cf; stroke-width: .75; stroke-linecap: round; }
+.dp-knot, .dp-thead, .dp-neck, .dp-skirt { fill: #f1e7d3; }
+.dp-threads { fill: none; stroke: #b49b76; stroke-width: .09; opacity: .55; }
+
+/* ---- the column ---- */
+.day-inner {
+  position: relative; z-index: 1; flex: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(var(--u) * 15) calc(var(--u) * 15) calc(var(--u) * 16);
+  text-align: center;
+}
+.day-head { display: flex; flex-direction: column; align-items: center; }
+.day-title {
+  font-family: "Alex Brush", "Pinyon Script", cursive; font-weight: 400;
+  font-size: calc(var(--u) * 17); line-height: 1.05; color: #4a331c; letter-spacing: .005em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .7);
+}
+.day-sub {
+  max-width: calc(var(--u) * 52); margin-top: calc(var(--u) * 1.2);
+  font: italic 400 calc(var(--u) * 3.9)/1.35 "Cormorant Garamond", Georgia, serif;
+  color: #5d4934; text-wrap: balance;
+}
+.day-rule { display: flex; align-items: center; gap: calc(var(--u) * 1.6); margin-top: calc(var(--u) * 4.2); }
+.day-rule i { display: block; width: calc(var(--u) * 11); height: 1px; background: linear-gradient(90deg, rgba(107, 82, 48, 0), rgba(107, 82, 48, .75)); }
+.day-rule i:last-child { transform: scaleX(-1); }
+.day-rule b { display: block; width: calc(var(--u) * 1.3); height: calc(var(--u) * 1.3); border: 1px solid var(--gold, #6b5230); transform: rotate(45deg); }
+.day-date {
+  margin-top: calc(var(--u) * 3.6);
+  font: 400 calc(var(--u) * 2.75)/1 "Jost", sans-serif; letter-spacing: .42em; padding-left: .42em;
+  color: var(--gold, #6b5230);
+}
+
+/* ---- timeline: time on the left of the line, the event on the right ---- */
+.day-tl { position: relative; width: calc(var(--u) * 70); --lw: calc(var(--u) * 25); --mw: calc(var(--u) * 7); margin-top: calc(var(--u) * 9); --gap: calc(var(--u) * 10.5); }
+.day-tl--long { --gap: calc(var(--u) * 8); }
+/* the time column is narrower than the event column, so the line sits a little left of centre and the whole block balances */
+.day-line, .day-line-ink { position: absolute; left: calc(var(--lw) + var(--mw) / 2); width: 1px; margin-left: -.5px; }
+.day-line { top: calc(var(--u) * -3.5); bottom: calc(var(--u) * -3.5); background: rgba(107, 82, 48, .14); }
+.day-line-ink {
+  inset: 0 auto auto 0; margin: 0; height: 100%;
+  background: linear-gradient(rgba(107, 82, 48, 0), rgba(107, 82, 48, .8) calc(var(--u) * 4), rgba(107, 82, 48, .8) calc(100% - var(--u) * 4), rgba(107, 82, 48, 0));
+  transform-origin: 50% 0; transform: scaleY(0); will-change: transform;
+}
+.day-list { list-style: none; position: relative; display: flex; flex-direction: column; gap: var(--gap); }
+.day-item {
+  position: relative; display: grid; grid-template-columns: var(--lw) var(--mw) minmax(0, 1fr); align-items: start;
+}
+.day-when { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.day-what { text-align: left; }
+.day-icon {
+  width: calc(var(--u) * 6.4); height: calc(var(--u) * 6.4); margin-bottom: calc(var(--u) * 1.4);
+  fill: none; stroke: var(--gold, #6b5230); stroke-width: 1.05; stroke-linecap: round; stroke-linejoin: round; opacity: .85;
+}
+.day-time {
+  font: 400 calc(var(--u) * 2.9)/1 "Jost", sans-serif; letter-spacing: .3em; margin-right: -.3em;
+  text-transform: uppercase; color: var(--gold, #6b5230); white-space: nowrap;
+}
+.day-event {
+  font: 500 calc(var(--u) * 4.5)/1.05 "Cormorant Garamond", Georgia, serif; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--ink, #3d2c1a); overflow-wrap: anywhere; text-wrap: balance;
+}
+.day-event--long { font-size: calc(var(--u) * 3.8); letter-spacing: .12em; }
+.day-note {
+  margin-top: calc(var(--u) * 1.3);
+  font: italic 400 calc(var(--u) * 3.5)/1.3 "Cormorant Garamond", Georgia, serif; color: #6a5641; text-wrap: balance;
+}
+/* the marker sits on the line, level with the time and the event name */
+.day-mark { position: relative; justify-self: center; width: calc(var(--u) * 2); height: calc(var(--u) * 2);
+  margin-top: calc(var(--u) * 7.8 + var(--u) * 1.45 - var(--u) * 1); }
+.day-mark::before {
+  content: ""; position: absolute; inset: 0; transform: rotate(45deg) scale(.7);
+  background: var(--paper, #f7f0e3); border: 1px solid var(--gold, #6b5230);
+  box-shadow: 0 0 0 calc(var(--u) * .8) var(--paper, #f7f0e3);
+  transition: background-color .6s ease .25s, transform .6s cubic-bezier(.3, 1.6, .5, 1);
+}
+.day-mark::after {
+  content: ""; position: absolute; inset: 0; transform: rotate(45deg) scale(.7); border: 1px solid var(--gold, #6b5230); opacity: 0;
+}
+/* the event name lines up with the time, beside the icon */
+.day-what { padding-top: calc(var(--u) * 7.8 + var(--u) * 1.45 - var(--u) * 2.25); }
+
+/* ---- motion ---- */
+.day-head > *, .day-when, .day-what { transition: opacity 1s ease, transform 1s cubic-bezier(.2, .7, .3, 1); }
+.day-page:not(.day-in) .day-head > * { opacity: 0; transform: translateY(calc(var(--u) * 2.5)); }
+.day-in .day-head > :nth-child(2) { transition-delay: .18s; }
+.day-in .day-head > :nth-child(3) { transition-delay: .34s; }
+.day-in .day-head > :nth-child(4) { transition-delay: .48s; }
+.day-item:not(.on) .day-when { opacity: 0; transform: translateX(calc(var(--u) * -3)); }
+.day-item:not(.on) .day-what { opacity: 0; transform: translateX(calc(var(--u) * 3)); }
+.day-item.on .day-what { transition-delay: .12s; }
+.day-item:not(.on) .day-mark::before { transform: rotate(45deg) scale(.3); }
+.day-item.on .day-mark::before { background-color: var(--gold, #6b5230); }
+.day-item.on .day-mark::after { animation: day-pulse 1.6s ease-out .1s 1; }
+@keyframes day-pulse {
+  0% { opacity: .7; transform: rotate(45deg) scale(.7); }
+  100% { opacity: 0; transform: rotate(45deg) scale(2.6); }
+}
+.day-venue {
+  margin-top: calc(var(--u) * 10);
+  font-family: "Alex Brush", "Pinyon Script", cursive; font-size: calc(var(--u) * 6); line-height: 1.2; color: #4a331c;
+  transition: opacity 1.2s ease .3s;
+}
+.day-page:not(.day-done) .day-venue { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .day-head > *, .day-when, .day-what, .day-mark::before, .day-venue { transition: none !important; }
+  .day-item .day-mark::after { animation: none !important; }
+  .day-line-ink { transform: none !important; }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "lang": "en",
+  "name": "Umar Farooq Cheema & Ali Hassan Cheema | Walima Invitation",
+  "short_name": "Walima",
+  "description": "Open the sealed envelope for the Walima invitation.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#f7f0e3",
+  "theme_color": "#f7f0e3",
+  "icons": [
+    { "src": "/assets/envelope/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/envelope/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

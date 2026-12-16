@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f0e3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Walima">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/envelope/app-180.png">
+<title>Walima Invitation</title>
+<meta property="og:type" content="website">
+<meta property="og:url" content="/">
+<meta property="og:title" content="Walima Invitation">
+<meta property="og:image" content="/assets/envelope/og-preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1086">
+<meta property="og:image:height" content="1448">
+<meta property="og:image:alt" content="A blush pink envelope with a gold wax seal.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Walima Invitation">
+<meta name="twitter:image" content="/assets/envelope/og-preview.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Monsieur+La+Doulaise&family=Pinyon+Script&family=Jost:wght@300;400&display=swap">
+<link rel="preload" as="image" href="assets/envelope/ivory-envelope-body.webp">
+<link rel="preload" as="image" href="assets/envelope/ivory-envelope-flap.webp">
+<link rel="preload" as="image" href="assets/envelope/seal.webp?v=2">
+
+<link rel="stylesheet" href="styles/invite.css?v=20261202r">
+<link rel="stylesheet" href="styles/sections/savedate.css?v=8">
+<link rel="stylesheet" href="styles/sections/day.css?v=3">
+<link rel="stylesheet" href="styles/sections/location.css?v=3">
+<link rel="stylesheet" href="styles/theme.css?v=1">
+</head>
+<body class="locked">
+<div id="app">
+
+  <!-- ================= scrolling page ================= -->
+  <main id="page">
+    <!-- 1. the card -->
+    <section id="card" class="card-sec">
+      <div class="card-art">
+      <div class="card-sheen" aria-hidden="true"></div>
+      <div class="card-text">
+        <p class="c-line c-dua" lang="ar" dir="rtl" data-k="dua"></p>
+        <p class="c-line c-translation" data-k="translation"></p>
+        <p class="c-line c-invite"><span class="c-host-name" data-k="hostName"></span><span class="c-invite-sub" data-k="inviteLine"></span></p>
+        <p class="c-line c-name"><span data-k="name1"></span> <span class="c-parent" data-k="groomParent"></span></p>
+        <p class="c-line c-amp" data-k="joiner"></p>
+        <p class="c-line c-name"><span data-k="name2"></span> <span class="c-parent" data-k="brideParent"></span></p>
+        <p class="c-line c-date" data-k="dateText"></p>
+        <div class="c-line c-schedule" id="cardSchedule"></div>
+      </div>
+      </div>
+      <div class="scroll-hint" aria-hidden="true"><span class="sh-text">Scroll down</span><span class="sh-line"><i></i></span></div>
+    </section>
+
+    <!-- 2. save the date: pull the tassel to unroll the date (built by scripts/sections/savedate.js) -->
+    <!-- SAVEDATE:START -->
+    <section id="savedate" class="sd-sec" aria-label="Save the date">
+      <div class="sd-mount" id="sdMount"></div>
+      <div class="sd-after" id="sdAfter">
+        <div class="sd-after-in">
+          <div class="sd-actions" id="sdActions"></div>
+        </div>
+      </div>
+    </section>
+    <!-- SAVEDATE:END -->
+
+    <!-- 3. countdown to the date just revealed (dark gold band) -->
+    <section id="countdown" class="cd-sec reveal">
+        <h2 class="cd-title" data-k="countdownTitle"></h2>
+        <div class="ticket">
+          <div class="cd-cell"><b id="cd-d">0</b><i>Days</i></div>
+          <div class="cd-cell"><b id="cd-h">0</b><i>Hours</i></div>
+          <div class="cd-cell"><b id="cd-m">0</b><i>Minutes</i></div>
+          <div class="cd-cell"><b id="cd-s">0</b><i>Seconds</i></div>
+        </div>
+        <p class="cd-soon" data-k="seeYouSoon"></p>
+    </section>
+
+    <!-- 4. the day: order of the day, between embossed drapes (built by scripts/sections/day.js) -->
+    <!-- DAY:START -->
+    <section id="day" class="day-sec"><div class="day-mount" id="dayMount"></div></section>
+    <!-- DAY:END -->
+
+    <!-- 5. location -->
+    <!-- LOCATION:START -->
+    <section id="location" class="loc-sec">
+      <h2 class="loc-title reveal" data-k="locationTitle"></h2>
+      <p class="loc-venue reveal" data-k="venue"></p>
+      <p class="loc-place reveal" data-k="place"></p>
+      <div class="loc-text reveal" id="locText"></div>
+      <svg class="loc-sketch reveal" viewBox="0 0 640 276" role="img" aria-labelledby="venueTitle">
+        <title id="venueTitle">Rida Marquee, drawn as a white wedding marquee with peaked canopies, a scalloped valance hung with fairy lights, a draped entrance with tie-backs, flower stands and a carpeted walkway</title>
+        <defs>
+          <pattern id="engrave" width="5" height="5" patternUnits="userSpaceOnUse">
+            <path d="M-1 1l2-2M0 5l5-5m-1 6 2-2" fill="none" stroke="#756048" stroke-width=".65"/>
+          </pattern>
+          <pattern id="ribs" width="8" height="16" patternUnits="userSpaceOnUse">
+            <path d="M2 0v16m1-16v16" stroke="#87755d" stroke-width=".7"/>
+          </pattern>
+          <g id="shrub" fill="url(#engrave)" stroke="#786751" stroke-width="1">
+            <path d="M-16 0q-4-5 0-8-1-5 4-5 0-5 5-5 3-6 7-3 6-5 9 1 6-1 6 6 7 2 3 9l-2 5Z"/>
+            <path d="M-11-3l5-4m0-3 4-4m4 6 4-4m1 8 4-4" fill="none"/>
+          </g>
+          <g id="cypress" fill="url(#engrave)" stroke="#786751" stroke-width="1">
+            <path d="M0-74q-5 10-8 26-4 18-5 34-1 10 3 14h20q4-4 3-14-1-16-5-34-3-16-8-26Z"/>
+            <path d="M-6-40l5-4m-7 18 7-5m-8 19 8-6m2-26 4-3m-4 18 6-4m-5 17 7-5M0-74v74" fill="none" stroke-width=".8"/>
+          </g>
+          <g id="lamp" stroke="#695944" stroke-width="1.1">
+            <path d="M-6 0h12l-2-6h-8Zm2-6 1-6h6l1 6M-1-12v-48h2v48Z" fill="#efe6d6"/>
+            <path d="M-3-22h6m-6-16h6m-6 9h6" fill="none" stroke-width=".8"/>
+            <path d="M-1-58q-8 0-9 5m11-5q8 0 9 5" fill="none" stroke-width=".9"/>
+            <path d="M-6-62h12l-2 14h-8Z" fill="#fbf5e8"/>
+            <path d="M-2-62v14m4-14v14" fill="none" stroke-width=".6"/>
+            <path d="M-8-62l8-7 8 7Zm8-7v-4" fill="url(#engrave)"/>
+            <circle cy="-75" r="1.6" fill="#efe6d6"/>
+            <path d="M-12-56l-4-2m4 8-5 1m21-7 4-2m-4 8 5 1" fill="none" stroke="#b6a58c" stroke-width=".8"/>
+          </g>
+        </defs>
+        <g fill="none" stroke="#695944" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M52 112 20 214m14-2L52 112m536 0 32 102m-14-2-18-100" stroke-width=".9" stroke="#87755d"/>
+          <path d="M16 214h8m-12 0 2-5m602 5h8m-6 0 2-5" stroke-width="1"/>
+          <use href="#cypress" transform="translate(632 216) scale(.6)"/><use href="#cypress" transform="translate(8 216) scale(.6)"/>
+          <path d="M50 116L50 112Q104 108 122 76Q134.5 96 172 100Q208.8 96 221 60Q233.2 92 270 96Q307.5 92 320 30Q332.5 92 370 96Q406.8 92 419 60Q431.2 96 468 100Q505.5 96 518 76Q536 108 590 112L590 116Z" fill="#f6efe2" stroke-width="1.8"/>
+          <path d="M122 76Q134.5 96 172 100L172 116H128Z" fill="url(#engrave)" opacity=".5" stroke="none"/>
+          <path d="M221 60Q233.2 92 270 96L270 116H226.9Z" fill="url(#engrave)" opacity=".5" stroke="none"/>
+          <path d="M320 30Q332.5 92 370 96L370 116H326Z" fill="url(#engrave)" opacity=".5" stroke="none"/>
+          <path d="M419 60Q431.2 96 468 100L468 116H424.9Z" fill="url(#engrave)" opacity=".5" stroke="none"/>
+          <path d="M518 76Q536 108 590 112L590 116H526.6Z" fill="url(#engrave)" opacity=".5" stroke="none"/>
+          <path d="M122 76Q89.1 100 65.2 116M122 76Q97.9 100 80.5 116M122 76Q106.8 100 95.8 116M122 76Q115.6 100 111 116M122 76Q124.5 100 126.2 116M122 76Q133.3 100 141.5 116M122 76Q142.2 100 156.8 116M221 60Q199.7 92 184.2 116M221 60Q206.8 92 196.5 116M221 60Q213.9 92 208.8 116M221 60Q221 92 221 116M221 60Q228.1 92 233.2 116M221 60Q235.2 92 245.5 116M221 60Q242.3 92 257.8 116M320 30Q298.2 77 282.5 116M320 30Q305.5 77 295 116M320 30Q312.8 77 307.5 116M320 30Q320 77 320 116M320 30Q327.2 77 332.5 116M320 30Q334.5 77 345 116M320 30Q341.8 77 357.5 116M419 60Q397.7 92 382.2 116M419 60Q404.8 92 394.5 116M419 60Q411.9 92 406.8 116M419 60Q419 92 419 116M419 60Q426.1 92 431.2 116M419 60Q433.2 92 443.5 116M419 60Q440.3 92 455.8 116M518 76Q497.8 100 483.2 116M518 76Q506.7 100 498.5 116M518 76Q515.5 100 513.8 116M518 76Q524.4 100 529 116M518 76Q533.2 100 544.2 116M518 76Q542.1 100 559.5 116M518 76Q550.9 100 574.8 116" stroke-width=".7" stroke="#87755d"/>
+          <path d="M172 100V116M270 96V116M370 96V116M468 100V116" stroke-width="1"/>
+          <path d="M122 76v-16" stroke-width="1.2"/>
+          <path d="M119 63q3-7 6 0-3 3-6 0Z" fill="#fbf5e8" stroke-width=".9"/>
+          <path d="M122 60l12 3-12 4Z" fill="url(#engrave)" stroke-width=".9"/>
+          <path d="M221 60v-16" stroke-width="1.2"/>
+          <path d="M218 47q3-7 6 0-3 3-6 0Z" fill="#fbf5e8" stroke-width=".9"/>
+          <path d="M221 44l12 3-12 4Z" fill="url(#engrave)" stroke-width=".9"/>
+          <path d="M320 30v-20" stroke-width="1.2"/>
+          <path d="M317 13q3-7 6 0-3 3-6 0Z" fill="#fbf5e8" stroke-width=".9"/>
+          <path d="M320 10l12 3-12 4Z" fill="url(#engrave)" stroke-width=".9"/>
+          <path d="M419 60v-16" stroke-width="1.2"/>
+          <path d="M416 47q3-7 6 0-3 3-6 0Z" fill="#fbf5e8" stroke-width=".9"/>
+          <path d="M419 44l12 3-12 4Z" fill="url(#engrave)" stroke-width=".9"/>
+          <path d="M518 76v-16" stroke-width="1.2"/>
+          <path d="M515 63q3-7 6 0-3 3-6 0Z" fill="#fbf5e8" stroke-width=".9"/>
+          <path d="M518 60l12 3-12 4Z" fill="url(#engrave)" stroke-width=".9"/>
+          <path d="M50 116h540v92H50Z" fill="#f8f2e6" stroke-width="1.8"/>
+          <path d="M59 150q-2 28 0 56M68 150q2 28 0 56M77 150q-2 28 0 56M86 150q2 28 0 56M95 150q-2 28 0 56M113 150q-2 28 0 56M122 150q2 28 0 56M131 150q-2 28 0 56M140 150q2 28 0 56M149 150q-2 28 0 56M167 150q-2 28 0 56M176 150q2 28 0 56M185 150q-2 28 0 56M194 150q2 28 0 56M203 150q-2 28 0 56M221 150q-2 28 0 56M230 150q2 28 0 56M239 150q-2 28 0 56M248 150q2 28 0 56M257 150q-2 28 0 56M383 150q-2 28 0 56M392 150q2 28 0 56M401 150q-2 28 0 56M410 150q2 28 0 56M419 150q-2 28 0 56M437 150q-2 28 0 56M446 150q2 28 0 56M455 150q-2 28 0 56M464 150q2 28 0 56M473 150q-2 28 0 56M491 150q-2 28 0 56M500 150q2 28 0 56M509 150q-2 28 0 56M518 150q2 28 0 56M527 150q-2 28 0 56M545 150q-2 28 0 56M554 150q2 28 0 56M563 150q-2 28 0 56M572 150q2 28 0 56M581 150q-2 28 0 56" stroke="#b6a58c" stroke-width=".8"/>
+          <path d="M50 128Q77.0 160 104 128M50 128Q77.0 152 104 128M53 128Q77.0 144 101 128M104 128Q131.0 160 158 128M104 128Q131.0 152 158 128M107 128Q131.0 144 155 128M158 128Q185.0 160 212 128M158 128Q185.0 152 212 128M161 128Q185.0 144 209 128M212 128Q239.0 160 266 128M212 128Q239.0 152 266 128M215 128Q239.0 144 263 128M374 128Q401.0 160 428 128M374 128Q401.0 152 428 128M377 128Q401.0 144 425 128M428 128Q455.0 160 482 128M428 128Q455.0 152 482 128M431 128Q455.0 144 479 128M482 128Q509.0 160 536 128M482 128Q509.0 152 536 128M485 128Q509.0 144 533 128M536 128Q563.0 160 590 128M536 128Q563.0 152 590 128M539 128Q563.0 144 587 128" stroke-width=".9"/>
+          <path d="M50 128Q77.0 160 104 128L104 128Q77.0 152 50 128ZM104 128Q131.0 160 158 128L158 128Q131.0 152 104 128ZM158 128Q185.0 160 212 128L212 128Q185.0 152 158 128ZM212 128Q239.0 160 266 128L266 128Q239.0 152 212 128ZM374 128Q401.0 160 428 128L428 128Q401.0 152 374 128ZM428 128Q455.0 160 482 128L482 128Q455.0 152 428 128ZM482 128Q509.0 160 536 128L536 128Q509.0 152 482 128ZM536 128Q563.0 160 590 128L590 128Q563.0 152 536 128Z" fill="url(#engrave)" opacity=".45" stroke="none"/>
+          <path d="M48.5 124v84h3v-84M102.5 124v84h3v-84M156.5 124v84h3v-84M210.5 124v84h3v-84M426.5 124v84h3v-84M480.5 124v84h3v-84M534.5 124v84h3v-84M588.5 124v84h3v-84" fill="#efe6d6" stroke-width=".9"/>
+          <path d="M48 116h544v6H48Z" fill="#f1e8d7" stroke-width="1.4"/>
+          <path d="M50 122Q65 140 80 122M80 122Q95 140 110 122M110 122Q125 140 140 122M140 122Q155 140 170 122M170 122Q185 140 200 122M200 122Q215 140 230 122M230 122Q245 140 260 122M260 122Q275 140 290 122M290 122Q305 140 320 122M320 122Q335 140 350 122M350 122Q365 140 380 122M380 122Q395 140 410 122M410 122Q425 140 440 122M440 122Q455 140 470 122M470 122Q485 140 500 122M500 122Q515 140 530 122M530 122Q545 140 560 122M560 122Q575 140 590 122Z" fill="none" stroke-width="1.3"/>
+          <path d="M50 122Q65 140 80 122M80 122Q95 140 110 122M110 122Q125 140 140 122M140 122Q155 140 170 122M170 122Q185 140 200 122M200 122Q215 140 230 122M230 122Q245 140 260 122M260 122Q275 140 290 122M290 122Q305 140 320 122M320 122Q335 140 350 122M350 122Q365 140 380 122M380 122Q395 140 410 122M410 122Q425 140 440 122M440 122Q455 140 470 122M470 122Q485 140 500 122M500 122Q515 140 530 122M530 122Q545 140 560 122M560 122Q575 140 590 122" stroke-width="1.3" fill="#f8f2e6"/>
+          <path d="M80 122v6M110 122v6M140 122v6M170 122v6M200 122v6M230 122v6M260 122v6M290 122v6M320 122v6M350 122v6M380 122v6M410 122v6M440 122v6M470 122v6M500 122v6M530 122v6M560 122v6M590 122v6" stroke-width=".9"/><g fill="url(#engrave)" stroke-width=".8"><path d="M80 128l-1.6 4h3.2Z"/><path d="M110 128l-1.6 4h3.2Z"/><path d="M140 128l-1.6 4h3.2Z"/><path d="M170 128l-1.6 4h3.2Z"/><path d="M200 128l-1.6 4h3.2Z"/><path d="M230 128l-1.6 4h3.2Z"/><path d="M260 128l-1.6 4h3.2Z"/><path d="M290 128l-1.6 4h3.2Z"/><path d="M320 128l-1.6 4h3.2Z"/><path d="M350 128l-1.6 4h3.2Z"/><path d="M380 128l-1.6 4h3.2Z"/><path d="M410 128l-1.6 4h3.2Z"/><path d="M440 128l-1.6 4h3.2Z"/><path d="M470 128l-1.6 4h3.2Z"/><path d="M500 128l-1.6 4h3.2Z"/><path d="M530 128l-1.6 4h3.2Z"/><path d="M560 128l-1.6 4h3.2Z"/></g>
+          <path d="M50 124Q65 145 80 124M80 124Q95 145 110 124M110 124Q125 145 140 124M140 124Q155 145 170 124M170 124Q185 145 200 124M200 124Q215 145 230 124M230 124Q245 145 260 124M260 124Q275 145 290 124M290 124Q305 145 320 124M320 124Q335 145 350 124M350 124Q365 145 380 124M380 124Q395 145 410 124M410 124Q425 145 440 124M440 124Q455 145 470 124M470 124Q485 145 500 124M500 124Q515 145 530 124M530 124Q545 145 560 124M560 124Q575 145 590 124" stroke-width=".55" stroke="#87755d"/>
+          <g fill="#fbf5e8" stroke-width=".7"><circle cx="55.1" cy="130.3" r="1.15"/><circle cx="60.2" cy="133.3" r="1.15"/><circle cx="65" cy="134.2" r="1.15"/><circle cx="69.8" cy="133.3" r="1.15"/><circle cx="74.9" cy="130.3" r="1.15"/><circle cx="85.1" cy="130.3" r="1.15"/><circle cx="90.2" cy="133.3" r="1.15"/><circle cx="95" cy="134.2" r="1.15"/><circle cx="99.8" cy="133.3" r="1.15"/><circle cx="104.9" cy="130.3" r="1.15"/><circle cx="115.1" cy="130.3" r="1.15"/><circle cx="120.2" cy="133.3" r="1.15"/><circle cx="125" cy="134.2" r="1.15"/><circle cx="129.8" cy="133.3" r="1.15"/><circle cx="134.9" cy="130.3" r="1.15"/><circle cx="145.1" cy="130.3" r="1.15"/><circle cx="150.2" cy="133.3" r="1.15"/><circle cx="155" cy="134.2" r="1.15"/><circle cx="159.8" cy="133.3" r="1.15"/><circle cx="164.9" cy="130.3" r="1.15"/><circle cx="175.1" cy="130.3" r="1.15"/><circle cx="180.2" cy="133.3" r="1.15"/><circle cx="185" cy="134.2" r="1.15"/><circle cx="189.8" cy="133.3" r="1.15"/><circle cx="194.9" cy="130.3" r="1.15"/><circle cx="205.1" cy="130.3" r="1.15"/><circle cx="210.2" cy="133.3" r="1.15"/><circle cx="215" cy="134.2" r="1.15"/><circle cx="219.8" cy="133.3" r="1.15"/><circle cx="224.9" cy="130.3" r="1.15"/><circle cx="235.1" cy="130.3" r="1.15"/><circle cx="240.2" cy="133.3" r="1.15"/><circle cx="245" cy="134.2" r="1.15"/><circle cx="249.8" cy="133.3" r="1.15"/><circle cx="254.9" cy="130.3" r="1.15"/><circle cx="265.1" cy="130.3" r="1.15"/><circle cx="270.2" cy="133.3" r="1.15"/><circle cx="275" cy="134.2" r="1.15"/><circle cx="279.8" cy="133.3" r="1.15"/><circle cx="284.9" cy="130.3" r="1.15"/><circle cx="295.1" cy="130.3" r="1.15"/><circle cx="300.2" cy="133.3" r="1.15"/><circle cx="305" cy="134.2" r="1.15"/><circle cx="309.8" cy="133.3" r="1.15"/><circle cx="314.9" cy="130.3" r="1.15"/><circle cx="325.1" cy="130.3" r="1.15"/><circle cx="330.2" cy="133.3" r="1.15"/><circle cx="335" cy="134.2" r="1.15"/><circle cx="339.8" cy="133.3" r="1.15"/><circle cx="344.9" cy="130.3" r="1.15"/><circle cx="355.1" cy="130.3" r="1.15"/><circle cx="360.2" cy="133.3" r="1.15"/><circle cx="365" cy="134.2" r="1.15"/><circle cx="369.8" cy="133.3" r="1.15"/><circle cx="374.9" cy="130.3" r="1.15"/><circle cx="385.1" cy="130.3" r="1.15"/><circle cx="390.2" cy="133.3" r="1.15"/><circle cx="395" cy="134.2" r="1.15"/><circle cx="399.8" cy="133.3" r="1.15"/><circle cx="404.9" cy="130.3" r="1.15"/><circle cx="415.1" cy="130.3" r="1.15"/><circle cx="420.2" cy="133.3" r="1.15"/><circle cx="425" cy="134.2" r="1.15"/><circle cx="429.8" cy="133.3" r="1.15"/><circle cx="434.9" cy="130.3" r="1.15"/><circle cx="445.1" cy="130.3" r="1.15"/><circle cx="450.2" cy="133.3" r="1.15"/><circle cx="455" cy="134.2" r="1.15"/><circle cx="459.8" cy="133.3" r="1.15"/><circle cx="464.9" cy="130.3" r="1.15"/><circle cx="475.1" cy="130.3" r="1.15"/><circle cx="480.2" cy="133.3" r="1.15"/><circle cx="485" cy="134.2" r="1.15"/><circle cx="489.8" cy="133.3" r="1.15"/><circle cx="494.9" cy="130.3" r="1.15"/><circle cx="505.1" cy="130.3" r="1.15"/><circle cx="510.2" cy="133.3" r="1.15"/><circle cx="515" cy="134.2" r="1.15"/><circle cx="519.8" cy="133.3" r="1.15"/><circle cx="524.9" cy="130.3" r="1.15"/><circle cx="535.1" cy="130.3" r="1.15"/><circle cx="540.2" cy="133.3" r="1.15"/><circle cx="545" cy="134.2" r="1.15"/><circle cx="549.8" cy="133.3" r="1.15"/><circle cx="554.9" cy="130.3" r="1.15"/><circle cx="565.1" cy="130.3" r="1.15"/><circle cx="570.2" cy="133.3" r="1.15"/><circle cx="575" cy="134.2" r="1.15"/><circle cx="579.8" cy="133.3" r="1.15"/><circle cx="584.9" cy="130.3" r="1.15"/></g>
+          <path d="M286 208v-52a34 10 0 0 1 68 0v52Z" fill="url(#engrave)" stroke-width="1.6"/>
+          <path d="M320 160v8m-12 4q12 8 24 0m-20 2v4m8-3v5m8-6v4" stroke="#f3ebdc" stroke-width="1"/>
+          <g fill="#fbf5e8" stroke="none"><circle cx="312" cy="178" r="1.4"/><circle cx="320" cy="181" r="1.4"/><circle cx="328" cy="178" r="1.4"/><circle cx="307" cy="173" r="1.4"/><circle cx="333" cy="173" r="1.4"/></g>
+          <path d="M285 152h24q-10 14-16 28-3 14 5 28h-13Z" fill="#f8f2e6" stroke-width="1.4"/>
+          <path d="M355 152h-24q10 14 16 28 3 14-5 28h13Z" fill="#f8f2e6" stroke-width="1.4"/>
+          <path d="M290 154q-1 14-1 26m9-26q-6 14-7 26m-2 5q-1 12 3 22m59-48q1 14 1 26m-9-26q6 14 7 26m2 5q1 12-3 22" stroke="#b6a58c" stroke-width=".8"/>
+          <path d="M287 178q5 2 9 0v5q-5 2-9 0Zm66 0q-5 2-9 0v5q5 2 9 0Z" fill="url(#engrave)" stroke-width=".9"/>
+          <path d="M291 183l-2 8m2-8 2 8m56-8-2 8m2-8 2 8" stroke-width=".8"/>
+          <path d="M272 150v58m96-58v58" stroke-width="1.6"/>
+          <path d="M260 150q30-4 60-30 30 26 60 30Z" fill="#f6efe2" stroke-width="1.6"/>
+          <path d="M320 120q12 22 60 30H320Z" fill="url(#engrave)" opacity=".5" stroke="none"/>
+          <path d="M320 120q-14 18-34 30m34-30q-4 18-12 30m12-30v30m0-30q4 18 12 30m-12-30q14 18 34 30" stroke-width=".7" stroke="#87755d"/>
+          <path d="M258 150h124v4H258Z" fill="#f1e8d7" stroke-width="1.2"/>
+          <path d="M258 154q7.75 10 15.5 0q7.75 10 15.5 0q7.75 10 15.5 0q7.75 10 15.5 0q7.75 10 15.5 0q7.75 10 15.5 0q7.75 10 15.5 0q7.75 10 15.5 0" fill="#f8f2e6" stroke-width="1.1"/>
+          <g fill="#fbf5e8" stroke-width=".7"><circle cx="261.9" cy="161.8" r="1.1"/><circle cx="265.8" cy="163.5" r="1.1"/><circle cx="269.6" cy="161.8" r="1.1"/><circle cx="277.4" cy="161.8" r="1.1"/><circle cx="281.2" cy="163.5" r="1.1"/><circle cx="285.1" cy="161.8" r="1.1"/><circle cx="292.9" cy="161.8" r="1.1"/><circle cx="296.8" cy="163.5" r="1.1"/><circle cx="300.6" cy="161.8" r="1.1"/><circle cx="308.4" cy="161.8" r="1.1"/><circle cx="312.2" cy="163.5" r="1.1"/><circle cx="316.1" cy="161.8" r="1.1"/><circle cx="323.9" cy="161.8" r="1.1"/><circle cx="327.8" cy="163.5" r="1.1"/><circle cx="331.6" cy="161.8" r="1.1"/><circle cx="339.4" cy="161.8" r="1.1"/><circle cx="343.2" cy="163.5" r="1.1"/><circle cx="347.1" cy="161.8" r="1.1"/><circle cx="354.9" cy="161.8" r="1.1"/><circle cx="358.8" cy="163.5" r="1.1"/><circle cx="362.6" cy="161.8" r="1.1"/><circle cx="370.4" cy="161.8" r="1.1"/><circle cx="374.2" cy="163.5" r="1.1"/><circle cx="378.1" cy="161.8" r="1.1"/></g>
+          <path d="M320 120v-14" stroke-width="1.2"/><path d="M317 109q3-7 6 0-3 3-6 0Z" fill="#fbf5e8" stroke-width=".9"/><path d="M320 106l10 3-10 3Z" fill="url(#engrave)" stroke-width=".9"/>
+          <path d="M298 208h44l18 54h-80Z" fill="url(#engrave)" opacity=".7" stroke="none"/>
+          <path d="M298 208h44l18 54h-80Zm4 3h36l15 48h-66Z" stroke-width="1.3"/>
+          <path d="M320 214v4m0 8v5m0 9v6m0 9v5" stroke="#f3ebdc" stroke-width="1.1"/>
+          <path d="M262 214v-36m-7 36 7-8 7 8" stroke-width="1.2"/>
+          <path d="M253 178h18l-3 6h-12Z" fill="#efe6d6" stroke-width="1"/>
+          <g fill="#fbf5e8" stroke-width=".8"><circle cx="253" cy="175" r="2.6"/><circle cx="253" cy="175" r=".7"/><circle cx="258" cy="172" r="2.6"/><circle cx="258" cy="172" r=".7"/><circle cx="264" cy="171" r="2.6"/><circle cx="264" cy="171" r=".7"/><circle cx="270" cy="174" r="2.6"/><circle cx="270" cy="174" r=".7"/><circle cx="255" cy="169" r="2.6"/><circle cx="255" cy="169" r=".7"/><circle cx="262" cy="166" r="2.6"/><circle cx="262" cy="166" r=".7"/><circle cx="268" cy="168" r="2.6"/><circle cx="268" cy="168" r=".7"/><circle cx="259" cy="163" r="2.6"/><circle cx="259" cy="163" r=".7"/><circle cx="266" cy="162" r="2.6"/><circle cx="266" cy="162" r=".7"/><circle cx="273" cy="177" r="2.6"/><circle cx="273" cy="177" r=".7"/><circle cx="251" cy="178" r="2.6"/><circle cx="251" cy="178" r=".7"/><circle cx="262" cy="158" r="2.6"/><circle cx="262" cy="158" r=".7"/></g>
+          <path d="M250 177q-7-3-9 2 5 2 9-2Zm24 0q7-3 9 2-5 2-9-2Z" fill="url(#engrave)" stroke-width=".8"/>
+          <path d="M378 214v-36m-7 36 7-8 7 8" stroke-width="1.2"/>
+          <path d="M369 178h18l-3 6h-12Z" fill="#efe6d6" stroke-width="1"/>
+          <g fill="#fbf5e8" stroke-width=".8"><circle cx="369" cy="175" r="2.6"/><circle cx="369" cy="175" r=".7"/><circle cx="374" cy="172" r="2.6"/><circle cx="374" cy="172" r=".7"/><circle cx="380" cy="171" r="2.6"/><circle cx="380" cy="171" r=".7"/><circle cx="386" cy="174" r="2.6"/><circle cx="386" cy="174" r=".7"/><circle cx="371" cy="169" r="2.6"/><circle cx="371" cy="169" r=".7"/><circle cx="378" cy="166" r="2.6"/><circle cx="378" cy="166" r=".7"/><circle cx="384" cy="168" r="2.6"/><circle cx="384" cy="168" r=".7"/><circle cx="375" cy="163" r="2.6"/><circle cx="375" cy="163" r=".7"/><circle cx="382" cy="162" r="2.6"/><circle cx="382" cy="162" r=".7"/><circle cx="389" cy="177" r="2.6"/><circle cx="389" cy="177" r=".7"/><circle cx="367" cy="178" r="2.6"/><circle cx="367" cy="178" r=".7"/><circle cx="378" cy="158" r="2.6"/><circle cx="378" cy="158" r=".7"/></g>
+          <path d="M366 177q-7-3-9 2 5 2 9-2Zm24 0q7-3 9 2-5 2-9-2Z" fill="url(#engrave)" stroke-width=".8"/>
+          <use href="#lamp" transform="translate(206 218)"/><use href="#lamp" transform="translate(434 218)"/>
+          <g><use href="#shrub" transform="translate(70 211) scale(0.8)"/><use href="#shrub" transform="translate(100 212) scale(0.6)"/><use href="#shrub" transform="translate(140 211) scale(0.85)"/><use href="#shrub" transform="translate(176 212) scale(0.6)"/><use href="#shrub" transform="translate(238 212) scale(0.7)"/><use href="#shrub" transform="translate(402 212) scale(0.7)"/><use href="#shrub" transform="translate(464 212) scale(0.6)"/><use href="#shrub" transform="translate(500 211) scale(0.85)"/><use href="#shrub" transform="translate(540 212) scale(0.6)"/><use href="#shrub" transform="translate(572 211) scale(0.8)"/></g>
+          <path d="M6 214h290m48 0h290M14 220l276-2m60 0 276 2" stroke-width="1.1"/>
+          <path d="M44 238l47-1m-30 11 43-1m40-8 52-1m196 1 58-1m-12 9 46-2m32-6 27 1" stroke="#b8a991"/>
+        </g>
+      </svg>
+      <!-- how to reach: an engraved map card (the whole card opens Google Maps), the address, then the two buttons -->
+      <p class="loc-kicker reveal" id="locKicker">How to reach</p>
+      <div class="loc-map-wrap reveal">
+        <a class="loc-map" id="locMap" target="_blank" rel="noopener">
+          <svg class="loc-map-art" viewBox="0 0 600 380" aria-hidden="true" focusable="false">
+            <defs>
+              <pattern id="locHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <path d="M0 0v6" stroke="#b9a37f" stroke-width=".8"/>
+              </pattern>
+              <pattern id="locDots" width="9" height="9" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r=".8" fill="#d4c3a2"/>
+              </pattern>
+              <radialGradient id="locPaper" cx="50%" cy="40%" r="75%">
+                <stop offset="0" stop-color="#fbf6eb"/><stop offset="1" stop-color="#efe4cf"/>
+              </radialGradient>
+              <linearGradient id="locPinFill" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#a8844f"/><stop offset=".55" stop-color="#7a5c34"/><stop offset="1" stop-color="#5a4224"/>
+              </linearGradient>
+              <!-- the dashed route shows through this mask, which is drawn along the road as the card comes into view -->
+              <mask id="locRouteMask" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="380">
+                <path class="loc-route-reveal" d="M98 350C102 318 106 290 120 240C180 222 260 205 322 205C345 192 362 170 398 146" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+              </mask>
+            </defs>
+            <rect width="600" height="380" fill="url(#locPaper)"/>
+            <rect width="600" height="380" fill="url(#locDots)" opacity=".7"/>
+
+            <!-- town blocks -->
+            <g fill="#efe3cc" stroke="#d3bf9c" stroke-width="1.2">
+              <rect x="150" y="18" width="80" height="66" rx="7"/><rect x="244" y="14" width="96" height="70" rx="7"/>
+              <rect x="160" y="128" width="64" height="74" rx="7"/><rect x="236" y="122" width="72" height="62" rx="7"/>
+              <rect x="356" y="20" width="56" height="58" rx="7"/><rect x="488" y="132" width="110" height="62" rx="7"/>
+              <rect x="140" y="262" width="96" height="48" rx="7"/><rect x="250" y="252" width="88" height="56" rx="7"/>
+              <rect x="352" y="244" width="86" height="64" rx="7"/><rect x="0" y="292" width="76" height="26" rx="6"/>
+              <rect x="128" y="342" width="132" height="44" rx="7"/><rect x="276" y="340" width="150" height="46" rx="7"/>
+            </g>
+            <g fill="url(#locHatch)" opacity=".55">
+              <rect x="244" y="14" width="96" height="70" rx="7"/><rect x="160" y="128" width="64" height="74" rx="7"/>
+              <rect x="352" y="244" width="86" height="64" rx="7"/><rect x="128" y="342" width="132" height="44" rx="7"/>
+              <rect x="488" y="132" width="110" height="62" rx="7"/>
+            </g>
+
+            <!-- the lake and the park (sage) -->
+            <path d="M14 66C30 26 92 22 112 62C128 96 104 128 112 158C118 186 80 206 46 196C8 186 -4 140 8 112C14 96 8 82 14 66Z" fill="#cfd8c0" stroke="#8f9f7e" stroke-width="1.6"/>
+            <g fill="none" stroke="#9fae8d" stroke-width="1.1" stroke-linecap="round" opacity=".9">
+              <path d="M34 78q8-4 16 0t16 0"/><path d="M48 104q8-4 16 0t16 0"/><path d="M28 132q8-4 16 0t16 0"/><path d="M56 160q8-4 16 0t16 0"/>
+            </g>
+            <path d="M462 262C500 248 560 250 600 258V380H486C470 352 448 300 462 262Z" fill="#dbe1cd" stroke="#a3b192" stroke-width="1.3"/>
+            <g fill="#c3ceb0" stroke="#8f9f7e" stroke-width="1.1">
+              <circle cx="500" cy="290" r="9"/><circle cx="516" cy="300" r="7"/><circle cx="545" cy="282" r="10"/><circle cx="570" cy="300" r="8"/>
+              <circle cx="530" cy="330" r="9"/><circle cx="560" cy="345" r="7"/><circle cx="505" cy="350" r="8"/><circle cx="584" cy="330" r="9"/>
+            </g>
+            <g fill="#c3ceb0" stroke="#8f9f7e" stroke-width="1">
+              <circle cx="132" cy="40" r="6"/><circle cx="20" cy="222" r="7"/><circle cx="40" cy="232" r="5"/><circle cx="96" cy="210" r="5"/>
+            </g>
+
+            <!-- roads: a soft edge under a paper-white band -->
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <g stroke="#d6c4a3">
+                <path d="M-20 268C40 258 90 246 120 240C180 222 260 205 322 205C420 205 520 230 620 214" stroke-width="27"/>
+                <path d="M95 400C100 330 105 290 120 240C135 180 140 120 150 -20M470 400C460 320 450 270 445 224C440 170 420 90 400 -20M-20 332C150 322 300 332 620 318M130 106C250 98 330 92 430 102C500 110 560 120 620 112M322 205C345 192 362 170 398 146" stroke-width="15"/>
+              </g>
+              <g stroke="#fffaf0">
+                <path d="M-20 268C40 258 90 246 120 240C180 222 260 205 322 205C420 205 520 230 620 214" stroke-width="23"/>
+                <path d="M95 400C100 330 105 290 120 240C135 180 140 120 150 -20M470 400C460 320 450 270 445 224C440 170 420 90 400 -20M-20 332C150 322 300 332 620 318M130 106C250 98 330 92 430 102C500 110 560 120 620 112M322 205C345 192 362 170 398 146" stroke-width="11"/>
+              </g>
+              <path d="M-20 268C40 258 90 246 120 240C180 222 260 205 322 205C420 205 520 230 620 214" stroke="#dccbab" stroke-width="1.2" stroke-dasharray="7 9"/>
+            </g>
+
+            <!-- the marquee: its peaked canopies seen from above, engraved -->
+            <g transform="translate(436 128)">
+              <rect x="-42" y="-19" width="84" height="38" fill="#efe3cc" stroke="#7d6646" stroke-width="1.6"/>
+              <rect x="-42" y="-19" width="84" height="38" fill="url(#locHatch)" opacity=".8"/>
+              <rect x="-35" y="-13" width="70" height="26" fill="#f8f1e3" stroke="#8a7352" stroke-width="1.1"/>
+              <path d="M-35-13l7 13 7-13 7 13 7-13 7 13 7-13 7 13 7-13 7 13 7-13M-35 13l7-13 7 13 7-13 7 13 7-13 7 13 7-13 7 13 7-13 7 13M-14-13v26m14-26v26m14-26v26M-28-13v26m56-26v26" fill="none" stroke="#b39d79" stroke-width=".7"/>
+              <path d="M-6 19v4h12v-4" fill="none" stroke="#8a7352" stroke-width="1"/>
+            </g>
+
+            <!-- compass -->
+            <g transform="translate(556 50)" fill="none" stroke="#8a7352" stroke-width="1">
+              <circle r="17"/><circle r="13" stroke-width=".6"/>
+              <path d="M0-23L4-4 0 0-4-4ZM0 23L4 4 0 0-4 4Z" fill="#8a7352" stroke="none"/>
+              <path d="M-23 0L-4-3 0 0-4 3ZM23 0L4-3 0 0 4 3Z" fill="#c6b28f" stroke="none"/>
+              <text y="-27" text-anchor="middle" fill="#7d6646" stroke="none" font-family="Cormorant Garamond, Georgia, serif" font-size="12" font-weight="600">N</text>
+            </g>
+
+            <!-- the route: a dashed line drawn from the start to the hall -->
+            <g class="loc-route" mask="url(#locRouteMask)">
+              <path d="M98 350C102 318 106 290 120 240C180 222 260 205 322 205C345 192 362 170 398 146" fill="none" stroke="#fffaf0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+              <path d="M98 350C102 318 106 290 120 240C180 222 260 205 322 205C345 192 362 170 398 146" fill="none" stroke="#6b5230" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 9"/>
+            </g>
+            <g class="loc-start" transform="translate(98 350)">
+              <circle r="11" fill="#6b5230" opacity=".14"/>
+              <circle r="6" fill="#fffaf0" stroke="#6b5230" stroke-width="2.4"/>
+            </g>
+
+            <!-- the pin: drops in, then floats gently over a soft ripple -->
+            <g transform="translate(400 144) scale(1.3)">
+              <ellipse class="loc-ripple" rx="10" ry="3.6" fill="none" stroke="#6b5230" stroke-width="1.6"/>
+              <ellipse class="loc-ripple loc-ripple-2" rx="10" ry="3.6" fill="none" stroke="#6b5230" stroke-width="1.6"/>
+              <ellipse class="loc-pin-shadow" rx="8" ry="3" fill="#3d2c1a" opacity=".3"/>
+              <g class="loc-pin-drop">
+                <g class="loc-pin-bob">
+                  <path d="M0 0C-3 -9 -17 -19 -17 -33A17 17 0 1 1 17 -33C17 -19 3 -9 0 0Z" fill="url(#locPinFill)" stroke="#4a361d" stroke-width="1.2"/>
+                  <path d="M-11 -38A12 12 0 0 1 2 -46" fill="none" stroke="#e6cf9f" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+                  <circle cy="-33" r="6.5" fill="#f7f0e3" stroke="#4a361d" stroke-width="1"/>
+                </g>
+              </g>
+            </g>
+          </svg>
+          <span class="loc-chip" id="locChip">
+            <b class="loc-chip-name" id="locChipName">JFC Arena Hall</b>
+            <span class="loc-chip-tap" id="locChipTap">Tap to open in Maps</span>
+          </span>
+        </a>
+      </div>
+      <p class="loc-addr reveal" id="locAddr"></p>
+      <div class="loc-actions reveal">
+        <a class="btn-dir" id="dirBtn" target="_blank" rel="noopener"></a>
+        <button class="loc-copy" id="copyBtn" type="button">
+          <svg class="loc-ico loc-ico-copy" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8.5" y="8.5" width="11" height="12" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/></svg>
+          <span class="loc-copy-label" id="copyLabel">Copy address</span>
+        </button>
+      </div>
+      <p class="loc-toast" id="locToast" role="status" aria-live="polite"></p>
+    </section>
+    <!-- LOCATION:END -->
+
+
+
+    <!-- 6. scratch to reveal -->
+    <section id="pearl" class="pearl-sec">
+      <svg class="pearl-frame" id="pearlFrame" aria-hidden="true"></svg>
+      <div class="pearl-inner">
+        <div class="cameo reveal">
+          <img id="photo" alt="Two hands joined by a red thread, framed by sage leaves on ivory paper">
+          <canvas id="scratch"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. a short closing note -->
+    <section class="end-sec">
+      <div class="end-rule reveal" aria-hidden="true"><i></i></div>
+      <p class="end-note reveal" data-k="endNote"></p>
+      <svg class="end-flourish reveal" viewBox="0 0 300 44" aria-hidden="true">
+        <defs><g id="efHalf" fill="#8a6c42" stroke="#8a6c42" stroke-linecap="round">
+          <path d="M150 27 C132 27 122 27 104 28 C78 30 46 31 22 29 C14 28 10 23 14 19 C18 15 25 18 22 22" fill="none" stroke-width="1.7"/>
+          <path d="M104 28 C46 32 24 32 10 30 C46 34 80 33 104 28Z" stroke="none"/>
+          <path d="M147 24 C138 24 132 18 124 18 C116 18 113 25 119 27 C124 29 127 23 122 22" fill="none" stroke-width="1.7"/>
+          <path d="M124 18 C116 13 104 14 96 20 C92 23 88 26 84 27" fill="none" stroke-width="1.4"/>
+          <path d="M139 20 C136 13 140 8 145 6" fill="none" stroke-width="1.3"/>
+          <circle cx="92" cy="15" r="1.6" stroke="none"/><circle cx="112" cy="11" r="1.4" stroke="none"/>
+        </g></defs>
+        <use href="#efHalf"/><use href="#efHalf" transform="translate(300 0) scale(-1 1)"/>
+        <g fill="#8a6c42">
+          <path d="M150 3 C154 9 155 15 150 22 C145 15 146 9 150 3Z"/>
+          <path d="M150 22 C147 14 141 10 136 11 C140 14 144 18 150 22Z M150 22 C153 14 159 10 164 11 C160 14 156 18 150 22Z"/>
+          <path d="M150 29 C153 32 153 36 150 40 C147 36 147 32 150 29Z"/>
+          <circle cx="150" cy="26" r="2.2"/>
+        </g>
+      </svg>
+    </section>
+  </main>
+
+  <!-- ================= opening sequence (on top until it finishes) ================= -->
+  <div id="opening">
+    <!-- sheer organza wrap with the ribbon band and the bow (the embossed card shows through it) -->
+    <div class="cover-box" id="wrapBox">
+      <div class="wrap half left"><div class="org"></div></div>
+      <div class="band-half left"></div>
+      <div class="band-half right"></div>
+      <img class="bow" id="bowImg" src="assets/bow/bow-00.webp?v=2" alt="" draggable="false">
+    </div>
+    <!-- envelope (drawn at its true proportions; the screen shows a centred close-up of it) -->
+    <div class="cover-box" id="envStage">
+    <div class="env-box" id="envBox">
+      <div class="env-shadow"></div>
+      <div class="env-body"></div>
+      <div class="flap-shadow" id="flapShadow"></div>
+      <div class="flap" id="flap">
+        <div class="flap-face front"></div>
+        <div class="flap-face dim" id="flapDim"></div>
+        <div class="flap-face back"></div>
+      </div>
+      <p class="tap-hint" id="tapHint">Tap the seal to open</p>
+    </div>
+    <!-- the wax seal rides on the flap tip (kept outside the 3D box so it always stays on top) -->
+    <button class="seal" id="seal" aria-label="Open the invitation"></button>
+    </div>
+  </div>
+</div>
+
+<script src="scripts/config.js?v=20261202g"></script>
+<script src="scripts/invite.js?v=20261202n"></script>
+<script src="scripts/sections/savedate.js?v=10"></script>
+<script src="scripts/sections/day.js?v=3"></script>
+<script src="scripts/sections/location.js?v=3"></script>
+<script src="scripts/install.js"></script>
+</body>
+</html>

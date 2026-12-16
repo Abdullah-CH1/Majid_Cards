@@ -1,0 +1,17 @@
+# Keep local design studies, downloads, and generated builds out of the repo.
+/*
+!/.gitignore
+!/.vercelignore
+!/build-share.cjs
+!/vercel.json
+!/preview.py
+!/public/
+
+/public/assets/card/breathing.ttf
+/public/assets/card/photo.jpg
+/public/assets/card/nikkah-cameo.webp
+/public/assets/card/venue-sketch.webp
+.env
+.env.*
+Thumbs.db
+.DS_Store

@@ -1,0 +1,219 @@
+/* Walima colour theme: THE ORIGINAL SILVER CLAY (loaded after every other stylesheet)
+   This is the colour of the reference video and of the first build of this invitation
+   (F:/Wedding Card/Wedding Website). The Barat wears the same design in ivory & gold; this file only
+   changes colour, and wherever the first build already had a value, that exact value is used again.
+   Palette (all from the first build)
+     plum ink     #241f29 (names)  #2b2530 (card wording)  #352c37 (--ink)  #46414c  #554d5d (soft)
+     pewter       #564e60  #655d6f  #6c6573 (--gold: rules, small caps, outlines)  #7a7183  #8c8496
+     silver lilac #a199ab  #a79fb1  #c6bfd0  #cdc6d6  #dcd7e2
+     paper        #ebe8f0 (--paper)  #f6f4f8  #fbfafc
+     slate band   #656980  #72768d  #676b83 (countdown)
+     surround     #5e4f5b  #7d6b79  #4f424d
+   The artwork is the original silver set, dropped in under the file names the page already loads
+   (ivory-card.webp, ivory-envelope-*.webp ... are silver here): see tools_theme/build_silver.py. */
+
+:root {
+  --ink: #352c37;
+  --ink-soft: #554d5d;
+  --gold: #6c6573;            /* the accent the ivory design calls "gold" is pewter here */
+  --paper: #ebe8f0;
+  --page: var(--paper);
+  --gild: none;               /* bow, ticket, pearls and scratch layer are drawn in silver: shown as they are */
+  background: #5e4f5b;
+}
+html { background: #5e4f5b; }
+body { background: radial-gradient(ellipse at 50% 30%, #7d6b79 0%, #4f424d 70%) fixed; }
+.card-sec { background: #b3a8b3; }
+
+/* ---------- the card: plum wording on the silver card ---------- */
+.card-text, .c-event, .c-invite-sub, .c-parent, .c-sched-row { color: #2b2530; }
+.card-text { text-shadow: 0 1px 0 rgba(255,255,255,.22); }
+.c-host-name { color: #2b2530; }
+.c-name { color: #241f29; }
+.c-translation::after { background: #6c6573; }
+.c-sched-dots { background-image: radial-gradient(circle, #564e60 38%, transparent 45%); }
+.card-sheen stop { stop-color: #fdf6ff; }
+
+/* scroll cue */
+.sh-text { color: #554d5d; background: rgba(246,244,248,.8); border-color: rgba(108,101,115,.35); box-shadow: 0 2px 8px rgba(35,22,38,.14); }
+.sh-line { background: linear-gradient(rgba(108,101,115,.15), rgba(108,101,115,.6)); }
+.sh-line i { background: #7a7183; }
+.scroll-hint::after { border-color: #7a7183; }
+
+/* ---------- opening: the pewter seal, exactly as in the first build (no gold tint, cool glow) ---------- */
+.env-shadow { background: linear-gradient(180deg, rgba(30,19,28,.92), rgba(32,21,30,.80) 23%, rgba(36,24,34,.62) 42%, rgba(36,24,34,.5) 52%, rgba(36,24,34,.22) 66%, rgba(36,24,34,0) 82%); }
+.tap-hint { color: #fff8fc; background-color: rgba(66,50,63,.58); border-color: rgba(255,246,252,.42); }
+.seal {
+  filter: drop-shadow(0 1px 1.5px rgba(30,16,26,.5)) drop-shadow(3px 7px 8px rgba(34,18,30,.62)) drop-shadow(6px 14px 18px rgba(34,18,30,.44));
+}
+.seal::before { border-color: rgba(236,228,242,.75); box-shadow: 0 0 14px rgba(244,236,250,.5), inset 0 0 8px rgba(255,250,255,.3); }
+.seal::after { background-image: linear-gradient(118deg, transparent 30%, rgba(250,244,255,.4) 45%, rgba(255,255,255,.9) 50%, rgba(250,244,255,.4) 55%, transparent 70%); }
+@keyframes sealGlow {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    filter: drop-shadow(0 1px 1.5px rgba(30,16,26,.5)) drop-shadow(3px 7px 8px rgba(34,18,30,.62)) drop-shadow(6px 14px 18px rgba(34,18,30,.44)) drop-shadow(0 0 12px rgba(255,240,250,0));
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.042);
+    filter: brightness(1.07) drop-shadow(0 1px 1.5px rgba(30,16,26,.48)) drop-shadow(3px 8px 10px rgba(34,18,30,.58)) drop-shadow(6px 15px 20px rgba(34,18,30,.4)) drop-shadow(0 0 14px rgba(255,240,250,.6)) drop-shadow(0 0 30px rgba(236,222,244,.32));
+  }
+}
+
+/* ---------- countdown: the slate-lavender satin band ---------- */
+.cd-sec {
+  background: linear-gradient(102deg, #656980 0%, #72768d 48%, #676b83 100%);
+  border-color: rgba(235,228,240,.55);
+  box-shadow: inset 0 9px 14px -10px rgba(25,22,40,.65), inset 0 -6px 10px -8px rgba(25,22,40,.45);
+}
+.cd-sec::before { filter: none; opacity: .45; }
+.cd-title { color: #e2dee6; text-shadow: 0 1px 2px rgba(20,18,35,.35); }
+.cd-soon { color: #ece8f0; text-shadow: 0 1px 1px rgba(25,20,40,.45); }
+.ticket, .cd-cell b { color: #39333f; }
+.cd-cell i { color: #4a4450; }
+
+/* ---------- pearl + scratch ---------- */
+.pearl-sec { background: #988d99 url("../assets/card/ivory-pearl.webp") center / cover; }
+.cameo {
+  background: #2b2630;
+  box-shadow: 0 0 0 calc(var(--u) * .14) #8c8496, 0 0 0 calc(var(--u) * .62) #a79fb1, 0 0 0 calc(var(--u) * .88) #cdc6d6,
+    0 0 0 calc(var(--u) * 1.1) #7a7183, 0 0 0 calc(var(--u) * 1.38) #c6bfd0, 0 0 0 calc(var(--u) * 1.6) #958d9f,
+    0 0 0 calc(var(--u) * 2.58) #a199ab, 0 0 0 calc(var(--u) * 2.8) #827a8b,
+    0 calc(var(--u) * .5) calc(var(--u) * 1.5) calc(var(--u) * 2.6) rgba(35,22,38,.38);
+}
+.save-date { background: linear-gradient(180deg, rgba(251,250,252,.97), rgba(235,232,240,.97)); border-color: rgba(108,101,115,.32);
+  box-shadow: 0 calc(var(--u) * .8) calc(var(--u) * 2.4) rgba(35,22,38,.16), inset 0 1px 0 rgba(255,255,255,.6); }
+.save-date::before { background: linear-gradient(135deg, #e9e4ee, #a199ab 55%, #7a7183); border-color: #7a7183; box-shadow: 0 1px 2px rgba(35,22,38,.35); }
+.sd-title { color: var(--ink); }
+.sd-btn { background: #655d6f; color: #f6f4f8; box-shadow: 0 calc(var(--u) * .9) calc(var(--u) * 2.6) rgba(35,22,38,.28); }
+
+/* ---------- save the date: a pearl-white scroll on silver rods ---------- */
+.sd-sec { --sd-gold: #6c6573; color: var(--ink);
+  padding-top: calc(var(--u) * 16);
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 30%, rgba(255,255,255,.7), transparent 70%),
+    var(--paper); }
+.sd-sec::before { content: none; }   /* as in the original: the card simply ends, no faded repeat of its leaf border below it */
+.sd-kicker::before, .sd-kicker::after { background: rgba(108,101,115,.5); }
+.sd-heading { color: var(--ink); }
+.sd-rod { filter: drop-shadow(0 calc(var(--u) * .45) calc(var(--u) * .55) rgba(35,22,38,.34)); }
+.sd-paper {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .32 0 0 0 0 .4 .3 0 0 0 -.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(90deg, rgba(90,80,100,.16), rgba(90,80,100,.03) 5%, transparent 12%, transparent 88%, rgba(90,80,100,.03) 95%, rgba(90,80,100,.16)),
+    radial-gradient(ellipse 80% 60% at 50% 45%, #fdfcfe, #f3f0f6 75%, #e7e2ec);
+  box-shadow: 0 calc(var(--u) * .3) calc(var(--u) * 1.4) rgba(35,22,38,.2);
+}
+.sd-paper::before { background: linear-gradient(rgba(50,38,56,.22), transparent); }
+.sd-paper::after { background: linear-gradient(transparent, rgba(50,38,56,.24)); }
+.sd-panel { border-color: rgba(108,101,115,.6); }
+.sd-panel::before { border-color: rgba(108,101,115,.38); }
+.sd-panel::after { --d: radial-gradient(circle, #7a7183 0 2px, transparent 2.6px); }
+.sd-orn { background: linear-gradient(90deg, transparent, #f8f6fa 22%, #f8f6fa 78%, transparent); }
+.sd-daynum::before, .sd-daynum::after { background: linear-gradient(90deg, transparent, rgba(108,101,115,.7)); }
+.sd-daynum span, .sd-line { color: var(--ink); }
+.sd-month { color: #5b5266; }
+.sd-line::before { border-color: rgba(108,101,115,.7); }
+.sd-tassel:focus-visible { outline-color: rgba(108,101,115,.7); }
+.sd-tsvg { filter: drop-shadow(0 calc(var(--u) * .4) calc(var(--u) * .5) rgba(35,22,38,.3)); }
+.sd-pill { color: #554d5d; background: rgba(248,246,250,.88); border-color: rgba(108,101,115,.38); box-shadow: 0 2px 8px rgba(35,22,38,.12); }
+.sd-hand { fill: #4a4253; stroke: #fbfafc; filter: drop-shadow(0 1px 2px rgba(35,22,38,.35)); }
+.sd-sec .cd-block::before { background: linear-gradient(90deg, transparent, rgba(108,101,115,.5), transparent); }
+.sd-sec .ticket { filter: drop-shadow(0 3px 5px rgba(35,22,38,.25)); }
+.sd-sec .cd-soon { color: #5b5266; }
+.sd-cta { border-color: #463f50; color: #f6f4f8;
+  background: linear-gradient(100deg, #5f576a 0%, #7c7386 50%, #5d5568 100%);
+  box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 2.8) rgba(35,22,38,.3), inset 0 1px 0 rgba(240,234,246,.35);
+  animation-name: sdHaloSilver; }
+.sd-cta::after { background: linear-gradient(105deg, transparent 35%, rgba(246,240,252,.34) 50%, transparent 65%); }
+.sd-cta:focus-visible { outline-color: #7c7386; }
+@keyframes sdHaloSilver {
+  0% { box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 2.8) rgba(35,22,38,.3), inset 0 1px 0 rgba(240,234,246,.35), 0 0 0 0 rgba(124,115,134,.4); }
+  70%, 100% { box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 2.8) rgba(35,22,38,.3), inset 0 1px 0 rgba(240,234,246,.35), 0 0 0 calc(var(--u) * 2.4) rgba(124,115,134,0); }
+}
+.sd-ics { color: #554d5d; text-decoration-color: rgba(108,101,115,.45); }
+.sd-ics:hover { color: var(--ink); }
+
+/* ---------- the day: silver satin drapes ---------- */
+.day-page {
+  background:
+    radial-gradient(ellipse 90% 60% at 30% 18%, rgba(255,255,255,.85), rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse 120% 80% at 50% 110%, rgba(170,160,182,.3), rgba(170,160,182,0) 60%),
+    var(--paper);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 10px 14px -12px rgba(60,48,66,.3);
+}
+.day-page::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .5 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.dp-cast { fill: #4a3b47; opacity: .2; }
+.dp-cloth { fill: #dedae3; }
+.dp-valley polygon { fill: #8f879a; }
+.dp-ridge polygon { fill: #f6f4f9; }
+.dp-crest polygon { fill: #ffffff; }
+.dp-pinch { fill: #857c90; }
+.dp-swell { fill: #fbfaff; }
+.dp-crease { fill: #6f667a; }
+.dp-hem { stroke: #857c90; }
+.dp-rim-dark { stroke: #a199ab; }
+.dp-rim-lit { stroke: #fdfcff; }
+.dp-tie { fill: #dcd7e2; }
+.dp-cord, .dp-hang { stroke: #d6d0dd; }
+.dp-twist { stroke: #a79fb1; }
+.dp-knot, .dp-thead, .dp-neck, .dp-skirt { fill: #d9d4e0; }
+.dp-threads { stroke: #948b9f; }
+.day-title { color: #352c37; }
+.day-sub { color: #554d5d; }
+.day-note { color: #5f5669; }
+.day-rule i { background: linear-gradient(90deg, rgba(108,101,115,0), rgba(108,101,115,.75)); }
+.day-line { background: rgba(108,101,115,.16); }
+.day-line-ink { background: linear-gradient(rgba(108,101,115,0), rgba(108,101,115,.8) calc(var(--u) * 4), rgba(108,101,115,.8) calc(100% - var(--u) * 4), rgba(108,101,115,0)); }
+.day-venue { color: #352c37; }
+
+/* ---------- location ---------- */
+.loc-sec { background: var(--paper); color: var(--ink); }
+.loc-title, .loc-venue { color: var(--ink); }
+.loc-place { color: #46414c; }
+.loc-text { color: #46414c; }
+.foot { color: #554d5d; }
+.loc-kicker::before { background: linear-gradient(90deg, transparent, rgba(108,101,115,.55)); }
+.loc-kicker::after { background: linear-gradient(90deg, rgba(108,101,115,.55), transparent); }
+/* the venue sketch and the street map are drawn in warm ink: shown in silver-grey */
+.loc-sketch { filter: grayscale(1); }
+.loc-map { background: #f1eef5; border-color: rgba(108,101,115,.3);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 1px 2px rgba(35,22,38,.12), 0 calc(var(--u) * 1.4) calc(var(--u) * 4) rgba(35,22,38,.17); }
+.loc-map::after { border-color: rgba(108,101,115,.24); }
+.loc-map-art { filter: grayscale(1) sepia(.12) hue-rotate(205deg) saturate(1.5); }
+/* the route, start dot and pin sit in their own layer above the map (coloured in index.html, no filter) */
+.loc-map-fg { position: absolute; left: 0; top: 0; width: 100%; height: auto; filter: none !important; pointer-events: none; }
+.loc-chip { background: rgba(251,250,252,.97); border-color: rgba(108,101,115,.38); box-shadow: 0 calc(var(--u) * .6) calc(var(--u) * 1.8) rgba(35,22,38,.18); }
+.loc-addr.is-manual { background: #dcd7e2; box-shadow: 0 0 0 calc(var(--u) * 1.6) #dcd7e2, 0 0 0 calc(var(--u) * 1.6 + 1px) rgba(108,101,115,.45); }
+.btn-dir { color: var(--ink); border-color: var(--gold); box-shadow: inset 0 0 0 calc(var(--u) * .8) var(--paper), inset 0 0 0 calc(var(--u) * .8 + 1px) var(--gold); }
+.btn-dir:hover, .btn-dir:active { background: #dcd7e2; }
+.loc-sec .btn-dir, .loc-sec .btn-dir:hover, .loc-sec .btn-dir:active {
+  color: #f6f4f8; border-color: #463f50;
+  background: linear-gradient(180deg, #7c7386 0%, #655d6f 52%, #564e60 100%);
+  box-shadow: inset 0 0 0 2px #655d6f, inset 0 0 0 3px rgba(226,220,234,.42), inset 0 1px 0 3px rgba(246,240,252,.2),
+    0 1px 2px rgba(35,22,38,.28), 0 calc(var(--u) * 1.1) calc(var(--u) * 2.8) rgba(35,22,38,.3);
+  text-shadow: 0 1px 0 rgba(30,20,34,.35);
+}
+.loc-sec .btn-dir:active {   /* pressed: the shadow tucks in */
+  box-shadow: inset 0 0 0 2px #655d6f, inset 0 0 0 3px rgba(226,220,234,.42), 0 1px 1px rgba(35,22,38,.3), 0 calc(var(--u) * .4) calc(var(--u) * 1) rgba(35,22,38,.25);
+}
+.loc-sec .btn-dir::before { animation-name: locRingSilver; }
+@keyframes locRingSilver {
+  0% { outline-offset: 0; outline-color: rgba(108,101,115,.6); }
+  75%, 100% { outline-offset: max(9px, calc(var(--u) * 2.4)); outline-color: rgba(108,101,115,0); }
+}
+.loc-shine::after { background: linear-gradient(105deg, transparent 10%, rgba(246,240,252,.36) 50%, transparent 90%); }
+.loc-copy { color: #564e60; background: rgba(251,250,252,.65); border-color: var(--gold);
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px rgba(108,101,115,.3), 0 1px 2px rgba(35,22,38,.08); }
+.loc-copy:not(.is-copied):hover { background-color: #e4e0ea; }
+.loc-copy:not(.is-copied):active { background-color: #dcd7e2; }
+.loc-toast { background: rgba(53,44,55,.94); color: #f6f4f8; border-color: rgba(226,220,234,.4); box-shadow: 0 6px 18px rgba(30,20,34,.28); }
+
+/* ---------- closing note ---------- */
+.end-sec { background: var(--paper); }
+.end-rule::before { background: linear-gradient(90deg, transparent, rgba(108,101,115,.5)); }
+.end-rule::after { background: linear-gradient(90deg, rgba(108,101,115,.5), transparent); }
+.end-rule i { border-color: #7a7183; }
+.end-note { color: #352c37; }
+.end-flourish { filter: grayscale(1); }
