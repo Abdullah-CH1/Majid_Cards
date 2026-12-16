@@ -1,5 +1,6 @@
 {
   "framework": null,
   "buildCommand": "node build-share.cjs",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "build": { "env": { "SITE_HOST": "umar-ali-walima.vercel.app" } }
 }

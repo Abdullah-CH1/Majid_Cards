@@ -1,72 +1,36 @@
-"""The link-preview picture (what WhatsApp shows when the link is shared), made from the real page.
+"""The link-preview picture (what WhatsApp shows when the link is shared).
 
     python tools/build_cover.py barat
-    python tools/build_cover.py walima-silver        (needs: pip install playwright pillow; re-runnable)
+    python tools/build_cover.py walima-silver        (needs: pip install playwright pillow numpy opencv-python; re-runnable)
 
-It reads the event and the two names from <card>/public/scripts/config.js, photographs that card's closed
-envelope exactly as a guest sees it, and writes <card>/public/assets/envelope/og-preview.jpg (1086 x 1448):
-    "<Event> Invitation", the two names, the envelope, "Tap to open the envelope".
+Both are made from tools/cover-base.jpg: the textured cover of the Nikkah card (cream paper, ginkgo leaves in
+two corners, the envelope lying on it), already carrying "Barat Invitation" and the U & M seal.
+    - the small ornament under the title makes way for the two names (read from <card>/public/scripts/config.js),
+      and the envelope moves down a little to give them room
+    - walima-silver: the whole picture is turned to the silver clay of that card (paper light, envelope darker,
+      gold edges and lettering pewter), the title is rewritten "Walima Invitation" in the same script, and the
+      seal is that card's own pewter U & A seal
+Writes <card>/public/assets/envelope/og-preview.jpg (1086 x 1448, kept under 300 KB so WhatsApp shows it large).
 """
-import asyncio, base64, io, os, re, sys, threading
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import asyncio, io, os, re, sys
+import numpy as np, cv2
 from PIL import Image
 from playwright.async_api import async_playwright
 
-ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, ".."))
+W, H = 1086, 1448
+ENV = (261.0, 306.0, 824.5, 1129.0)        # the envelope in the base picture: left, top, right, bottom
+BLOCK = (214, 286, 882, 1188)              # the envelope with the shadow round it
+DOWN = 28                                  # how far the envelope moves down
+TITLE_BOX = (128, 88, 967, 224)            # where the title sits (its foot stays on the bottom edge)
+NAMES_Y = 271                              # middle of the names line
+SEAL = (0.292, 455.2, 643.8)               # the seal artwork (600 x 660) in the base picture: scale, left, top
 
-# colours per card: paper (centre, edge), title, names, small line, rules/ornament, shadow (r,g,b), grain tint
 THEMES = {
-    "barat": dict(paper=("#fbf5ea", "#e9dcc5"), title="#8a6a3c", names="#4a3820", tap="#6b5230", rule="#9a7a48",
-                  shadow="70,48,20", grain=".42 0 0 0 0 .31 0 0 0 0 .17"),
-    "walima-silver": dict(paper=("#ebe8f0", "#d3cdd9"), title="#352c37", names="#352c37", tap="#46414c", rule="#6c6573",
-                          shadow="35,22,38", grain=".45 0 0 0 0 .4 0 0 0 0 .5"),
+    "barat": dict(silver=False, names=((122, 93, 50), (104, 79, 42))),
+    "walima-silver": dict(silver=True, title=((58, 48, 61), (44, 36, 47)), names=((66, 56, 70), (54, 45, 58))),
 }
-
-class Quiet(SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-
-def b64(data, mime): return f"data:{mime};base64," + base64.b64encode(data).decode()
-
-OG = """<!doctype html><html><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap">
-<style>
-@font-face { font-family: "Alex Brush"; src: url("__FONT__") format("truetype"); }
-* { margin: 0; padding: 0; box-sizing: border-box; }
-html, body { width: 1086px; height: 1448px; overflow: hidden; }
-body { position: relative;
-  background:
-    radial-gradient(ellipse 75% 55% at 50% 44%, rgba(255,255,255,.75), rgba(255,255,255,0) 70%),
-    radial-gradient(ellipse 120% 100% at 50% 50%, __PAPER_A__ 40%, __PAPER_B__ 100%); }
-/* fine paper grain */
-body::before { content: ""; position: absolute; inset: 0; opacity: .5; mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 __GRAIN__ 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"); }
-/* engraved double rule round the edge, like the date panel on the page */
-.frame { position: absolute; inset: 34px; border: 1.5px solid __RULE__; opacity: .55; }
-.frame::before { content: ""; position: absolute; inset: 9px; border: 1px solid __RULE__; opacity: .6; }
-h1 { position: absolute; left: 0; right: 0; top: 80px; text-align: center; font: 400 128px/1 "Alex Brush", cursive; color: __TITLE__; letter-spacing: .01em; }
-h2 { position: absolute; left: 0; right: 0; top: 232px; text-align: center; white-space: nowrap;
-  font: italic 600 54px/1 "Cormorant Garamond", Georgia, serif; color: __NAMES__; letter-spacing: .015em; }
-h2 i { font-weight: 500; padding: 0 .12em; opacity: .8; }
-.orn { position: absolute; left: 50%; width: 420px; height: 26px; margin-left: -210px; }
-.orn.a { top: 312px; } .orn.b { top: 1322px; }
-.env { position: absolute; left: 50%; top: 364px; width: 536px; height: 785px; margin-left: -268px; border-radius: 6px; overflow: hidden;
-  box-shadow: 0 1px 2px rgba(__SHADOW__,.35), 0 18px 36px rgba(__SHADOW__,.3), 0 44px 80px rgba(__SHADOW__,.22); }
-.env img { display: block; width: 100%; height: 100%; }
-p { position: absolute; left: 0; right: 0; top: 1218px; text-align: center; font: italic 500 56px/1 "Cormorant Garamond", Georgia, serif; color: __TAP__; letter-spacing: .02em; }
-</style></head><body>
-<div class="frame"></div>
-<h1>__EVENT__ Invitation</h1>
-<h2 id="names">__NAME1__ <i>__JOIN__</i> __NAME2__</h2>
-__ORN_A__
-<div class="env"><img src="__ENV__"></div>
-<p>Tap to open the envelope</p>
-__ORN_B__
-</body></html>"""
-
-ORN = """<svg class="orn %s" viewBox="0 0 420 26"><g fill="none" stroke="__RULE__" stroke-width="1.4" stroke-linecap="round">
-<path d="M0 13H180M240 13H420"/></g><g fill="__RULE__"><path d="M210 1l5 12-5 12-5-12Z"/><path d="M198 13l12-5 12 5-12 5Z" opacity=".75"/>
-<circle cx="188" cy="13" r="2"/><circle cx="232" cy="13" r="2"/></g></svg>"""
 
 def wording(pub):
     js = open(os.path.join(pub, "scripts", "config.js"), encoding="utf-8").read()
@@ -76,53 +40,160 @@ def wording(pub):
         return m.group(1)
     return get("eventName"), get("name1"), get("joiner"), get("name2")
 
+# ---------- the paper ----------
+def grain(shape, seed):
+    n = cv2.GaussianBlur(np.random.default_rng(seed).normal(0, 1, shape).astype(np.float32), (0, 0), 0.7)
+    return n / n.std()
+
+def erase_ink(img, title_too):
+    """Paint out the ornament under the title (and the title itself) with paper: filled in from the paper round it,
+    smoothed, and given the same fine grain as the rest of the sheet."""
+    L = img.mean(2)
+    bg = cv2.medianBlur(np.clip(L, 0, 255).astype(np.uint8), 31).astype(np.float32)
+    yy, xx = np.mgrid[0:H, 0:W]
+    reg = (yy >= 58) & (yy < 264) & (xx >= 60) & (xx < 1000) & (90 * xx + 116 * yy > 25000)     # not the leaf in the corner
+    ink = ((bg - L) > 10) & reg
+    n, lab, stats, cent = cv2.connectedComponentsWithStats(ink.astype(np.uint8), connectivity=8)
+    orn = np.isin(lab, [i for i in range(1, n) if stats[i][cv2.CC_STAT_TOP] >= 221])     # the rule and the little flower (every letter starts higher)
+    title = ink & ~orn
+    kill = cv2.dilate((ink if title_too else orn).astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool)
+    keep = cv2.dilate(title.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool) & (not title_too)     # the Barat title keeps every pixel
+    kill &= ~keep
+    inp = cv2.inpaint(np.clip(img, 0, 255).astype(np.uint8), kill.astype(np.uint8) * 255, 9, cv2.INPAINT_TELEA).astype(np.float32)
+    hf = L - cv2.GaussianBlur(L, (0, 0), 2)
+    clean = hf[reg & ~cv2.dilate(ink.astype(np.uint8), np.ones((31, 31), np.uint8)).astype(bool)]              # plain paper, well away from any lettering
+    sigma = 1.4826 * np.median(np.abs(clean - np.median(clean)))
+    fill = cv2.GaussianBlur(inp, (0, 0), 5) + (grain((H, W), 5) * sigma)[..., None]
+    w = np.maximum(cv2.GaussianBlur(kill.astype(np.float32), (0, 0), 2.2), kill.astype(np.float32))
+    w[keep] = 0
+    return img * (1 - w[..., None]) + fill * w[..., None], int(orn.sum()), int(title.sum())
+
+def feather(h, w, px, sides="tblr"):
+    m = np.ones((h, w), np.float32); r = np.linspace(0, 1, px, dtype=np.float32); r = r * r * (3 - 2 * r)
+    if "t" in sides: m[:px] *= r[:, None]
+    if "b" in sides: m[-px:] *= r[::-1][:, None]
+    if "l" in sides: m[:, :px] *= r[None, :]
+    if "r" in sides: m[:, -px:] *= r[::-1][None, :]
+    return m[..., None]
+
+def move_envelope(base, plate):
+    """The envelope, with its shadow, set DOWN px lower on the cleaned sheet."""
+    x0, y0, x1, y1 = BLOCK
+    out = plate.copy()
+    # paper where the top of the envelope used to be: the clean strip from just above it
+    sh = DOWN + 6; top = y0 + 10                                            # rows 296-330, from rows 262-296 (below the old ornament)
+    src = plate[top - sh:top, x0:x1]
+    m = feather(sh, x1 - x0, 6, "tlr")
+    out[top:top + sh, x0:x1] = out[top:top + sh, x0:x1] * (1 - m) + src * m
+    blk = base[y0:y1, x0:x1]; m = feather(y1 - y0, x1 - x0, 14)
+    out[y0 + DOWN:y1 + DOWN, x0:x1] = out[y0 + DOWN:y1 + DOWN, x0:x1] * (1 - m) + blk * m
+    return out
+
+# ---------- silver ----------
+def lum(a): return (a[..., 0] * .299 + a[..., 1] * .587 + a[..., 2] * .114) / 255.0
+
+def ramp(v, stops):
+    pos = np.array([s[0] for s in stops], np.float32)
+    return np.stack([np.interp(v, pos, np.array([s[1][i] for s in stops], np.float32)) for i in range(3)], -1)
+
+PAPER = [(0, (38, 32, 42)), (.2, (70, 62, 77)), (.4, (112, 104, 120)), (.6, (160, 153, 169)), (.75, (198, 192, 205)),
+         (.87, (229, 226, 234)), (.94, (241, 239, 245)), (1, (250, 249, 252))]
+
+def silver(img, card_pub):
+    """Cream and gold to silver clay. The paper, leaves, lettering and shadows keep their light and shade and take the
+    card's lilac-grey; gold (strongly coloured) parts come out as darker pewter. The envelope takes the tones of the
+    card's real silver envelope artwork."""
+    L = lum(img); mx = img.max(2); sat = (mx - img.min(2)) / np.maximum(mx, 1)
+    v = np.clip(L - .5 * np.clip(sat - .30, 0, 1), 0, 1)
+    out = ramp(v, PAPER)
+    # the envelope: tones matched to the real silver envelope, coloured with its own light-to-colour table
+    ref = np.asarray(Image.open(os.path.join(card_pub, "assets", "envelope", "ivory-envelope-body.webp")).convert("RGBA")).astype(np.float32)
+    ok = ref[..., 3] > 250; rl = lum(ref[..., :3])[ok]; rc = ref[..., :3][ok]
+    bins = np.clip((rl * 255).astype(int), 0, 255)
+    cnt = np.bincount(bins, minlength=256).astype(np.float32)
+    table = np.stack([np.bincount(bins, weights=rc[:, i], minlength=256) / np.maximum(cnt, 1) for i in range(3)], -1)
+    have = cnt > 30; xs = np.arange(256)
+    table = np.stack([np.interp(xs, xs[have], table[have, i]) for i in range(3)], -1)
+    table = cv2.GaussianBlur(table[None].astype(np.float32), (0, 0), 3, borderType=cv2.BORDER_REPLICATE)[0]
+    ex0, ey0, ex1, ey1 = ENV[0], ENV[1] + DOWN, ENV[2], ENV[3] + DOWN
+    k = 4; big = np.zeros((H * k, W * k), np.uint8)
+    cv2.rectangle(big, (round(ex0 * k), round(ey0 * k)), (round(ex1 * k) - 1, round(ey1 * k) - 1), 255, -1)
+    mask = cv2.resize(big, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+    inside = mask > .99
+    q = np.linspace(0, 1, 512); src_q = np.quantile(L[inside], q); ref_q = np.quantile(rl, q)
+    Lm = np.interp(L, src_q, ref_q)
+    Lm = Lm * .86 + L * .14 * (ref_q.mean() / max(src_q.mean(), 1e-3))             # keep a little of the picture's own light
+    env = np.stack([np.interp(Lm * 255, xs, table[:, i]) for i in range(3)], -1)
+    return out * (1 - mask[..., None]) + env * mask[..., None]
+
+def put_seal(img, card_pub):
+    s, ox, oy = SEAL; oy += DOWN
+    seal = np.asarray(Image.open(os.path.join(card_pub, "assets", "envelope", "seal.webp")).convert("RGBA")).astype(np.float32)
+    M = np.float32([[s, 0, ox], [0, s, oy]])
+    pre = seal.copy(); pre[..., :3] *= pre[..., 3:4] / 255
+    w = cv2.warpAffine(pre, M, (W, H), flags=cv2.INTER_AREA)
+    a = w[..., 3:4] / 255
+    # the gold seal underneath is a touch wider: a soft pewter rim under the edge hides it
+    under = cv2.GaussianBlur(cv2.dilate(a[..., 0], np.ones((7, 7), np.uint8)), (0, 0), 1.2)[..., None]
+    img = img * (1 - under * .9) + np.array([92, 84, 99], np.float32) * under * .9
+    return img * (1 - a) + w[..., :3]
+
+# ---------- lettering ----------
+FONTS = "https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@1,600&display=block"
+
+async def ink(pg, html, css, check):
+    await pg.set_content(f'<html><head><link rel="stylesheet" href="{FONTS}"><style>html,body{{margin:0;background:transparent}}'
+                         f'div{{display:inline-block;white-space:nowrap;padding:90px 120px;line-height:1.3;color:#000;{css}}}</style></head><body><div>{html}</div></body></html>', wait_until="load")
+    await pg.evaluate("document.fonts.ready"); await pg.wait_for_timeout(500)
+    if not await pg.evaluate(f"document.fonts.check('{check}')"): sys.exit(f"font did not load ({check}) - nothing written")
+    a = np.asarray(Image.open(io.BytesIO(await pg.screenshot(omit_background=True, full_page=True))).convert("RGBA"))[..., 3]
+    ys, xs = np.nonzero(a > 8)
+    return Image.fromarray(a[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
+
+def stamp(img, alpha, box, colours):
+    """Lay lettering (an alpha picture) into box = (x, y, w, h), coloured top to bottom."""
+    x, y, w, h = [int(round(v)) for v in box]
+    a = np.asarray(alpha.resize((w, h), Image.LANCZOS)).astype(np.float32)[..., None] / 255
+    t = np.linspace(0, 1, h, dtype=np.float32)[:, None, None]
+    col = np.array(colours[0], np.float32) * (1 - t) + np.array(colours[1], np.float32) * t
+    img[y:y + h, x:x + w] = img[y:y + h, x:x + w] * (1 - a) + col * a
+    return (x, y, x + w, y + h)
+
 async def main(card):
     if card not in THEMES: sys.exit("card must be one of: " + ", ".join(THEMES))
-    T = THEMES[card]
-    pub = os.path.join(ROOT, card, "public")
-    out = os.path.join(pub, "assets", "envelope", "og-preview.jpg")
+    T = THEMES[card]; pub = os.path.join(ROOT, card, "public")
     event, n1, join, n2 = wording(pub)
-    srv = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=pub))
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    url = f"http://127.0.0.1:{srv.server_address[1]}/"
+    base = np.asarray(Image.open(os.path.join(HERE, "cover-base.jpg")).convert("RGB")).astype(np.float32)
+    if base.shape[:2] != (H, W): sys.exit("cover-base.jpg is not 1086 x 1448")
+    plate, orn_px, title_px = erase_ink(base, title_too=T["silver"])
+    if orn_px < 800 or title_px < 20000: sys.exit(f"could not find the title and ornament in the base picture ({title_px}, {orn_px})")
+    img = move_envelope(base, plate)
+    if T["silver"]:
+        img = put_seal(silver(img, pub), pub)
     async with async_playwright() as p:
         br = await p.chromium.launch()
-        # the closed envelope, still (no pulse, no sheen): 800 px column, the artwork drawn 900 x 1950 behind it
-        ctx = await br.new_context(viewport={"width": 800, "height": 1950}, device_scale_factor=2, reduced_motion="reduce")
-        pg = await ctx.new_page()
-        await pg.goto(url, wait_until="load"); await pg.wait_for_timeout(2500)
-        box = await pg.evaluate("(() => { const r = document.querySelector('#seal').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; })()")
-        shot = Image.open(io.BytesIO(await pg.screenshot())).convert("RGB")
-        await ctx.close()
-        k = shot.width / 800; cy = box[1] * k
-
-        # the envelope cropped round the seal (536 x 785), set on the card's own paper
-        w = shot.width; h = w * 785 / 536
-        env = shot.crop((0, round(cy - h / 2), w, round(cy + h / 2))).resize((1072, 1570), Image.LANCZOS)
-        buf = io.BytesIO(); env.save(buf, "JPEG", quality=92)
-        font = open(os.path.join(pub, "assets", "card", "AlexBrush-Regular.ttf"), "rb").read()
-        html = OG.replace("__ORN_A__", ORN % "a").replace("__ORN_B__", ORN % "b")
-        for key, val in {"__FONT__": b64(font, "font/ttf"), "__ENV__": b64(buf.getvalue(), "image/jpeg"),
-                         "__PAPER_A__": T["paper"][0], "__PAPER_B__": T["paper"][1], "__TITLE__": T["title"], "__NAMES__": T["names"],
-                         "__TAP__": T["tap"], "__RULE__": T["rule"], "__SHADOW__": T["shadow"], "__GRAIN__": T["grain"],
-                         "__EVENT__": event, "__NAME1__": n1, "__JOIN__": join.replace("&", "&amp;"), "__NAME2__": n2}.items():
-            html = html.replace(key, val)
-        ctx = await br.new_context(viewport={"width": 1086, "height": 1448}, device_scale_factor=1)
-        pg = await ctx.new_page()
-        await pg.set_content(html, wait_until="load")
-        await pg.evaluate("document.fonts.ready"); await pg.wait_for_timeout(600)
-        fonts = await pg.evaluate("[document.fonts.check('128px \"Alex Brush\"'), document.fonts.check('italic 600 54px \"Cormorant Garamond\"')]")
-        if not all(fonts): sys.exit(f"fonts did not load (script, serif): {fonts} - nothing written")
-        # long names: shrink the line until it sits inside the frame
-        size = await pg.evaluate("""(() => { const e = document.getElementById('names'); let s = 54;
-            const wide = () => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; };
-            while (wide() > 930 && s > 30) { s -= 1; e.style.fontSize = s + 'px'; } return [s, Math.round(wide())]; })()""")
-        og = Image.open(io.BytesIO(await pg.screenshot())).convert("RGB")
-        og.save(out, quality=88, optimize=True, progressive=True)
-        print(f"made      {card}/public/assets/envelope/og-preview.jpg {og.size} {os.path.getsize(out) // 1024} KB | "
-              f"{event} Invitation | {n1} {join} {n2} | names {size[0]}px, {size[1]}px wide")
+        pg = await (await br.new_context(viewport={"width": 2400, "height": 700}, device_scale_factor=2)).new_page()
+        if T["silver"]:
+            t = await ink(pg, f'{event}<span style="display:inline-block;width:.3em"></span>Invitation',
+                          "font:400 180px 'Great Vibes';-webkit-text-stroke:1.6px #000", "180px \"Great Vibes\"")
+            x0, y0, x1, y1 = TITLE_BOX
+            th = y1 - y0 + 14; tw = th * t.width / t.height
+            if tw > x1 - x0: tw = x1 - x0; th = tw * t.height / t.width
+            tb = stamp(img, t, ((x0 + x1) / 2 - tw / 2, y1 - th, tw, th), T["title"])
+        size = 47
+        n = await ink(pg, f'{n1}<span style="padding:0 .34em;font-weight:500">{join.replace("&", "&amp;")}</span>{n2}',
+                      "font:italic 600 188px 'Cormorant Garamond';letter-spacing:.015em", "italic 600 188px \"Cormorant Garamond\"")
         await br.close()
-    srv.shutdown()
+    nh = n.height * size / 188 / 2; nw = n.width * size / 188 / 2
+    if nw > 900: nh *= 900 / nw; nw = 900                                   # long names: the line shrinks to stay clear of the corner leaf
+    nb = stamp(img, n, (W / 2 - nw / 2, NAMES_Y - nh / 2, nw, nh), T["names"])
+    res = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
+    out = os.path.join(pub, "assets", "envelope", "og-preview.jpg")
+    for q in range(92, 60, -2):
+        res.save(out, quality=q, optimize=True, progressive=True)
+        if os.path.getsize(out) <= 295 * 1024: break
+    print(f"made      {card}/public/assets/envelope/og-preview.jpg {res.size} {os.path.getsize(out) // 1024} KB (quality {q}) | "
+          f"{event} Invitation | {n1} {join} {n2} | names at {nb}" + (f" | title at {tb}" if T['silver'] else ""))
 
 if __name__ == "__main__":
     asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else ""))

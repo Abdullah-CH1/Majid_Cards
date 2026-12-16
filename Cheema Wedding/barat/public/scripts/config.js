@@ -41,6 +41,9 @@ window.INVITE = {
   countdownTitle: "Countdown",
   seeYouSoon: "See you soon!",
 
+  // the quiet piano behind the page, from the tap on the seal: Bach, Prelude in C (played by Kimiko Ishizaka)
+  music: "assets/music/prelude-in-c.mp3",
+
   // scratch-to-reveal photo
   scratchText: "Scratch to reveal",
   photo: "assets/card/red-thread-reveal.webp",

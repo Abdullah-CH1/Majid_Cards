@@ -218,3 +218,6 @@ body { background: radial-gradient(ellipse at 50% 30%, #7d6b79 0%, #4f424d 70%) 
 .end-rule i { border-color: #7a7183; }
 .end-note { color: #352c37; }
 .end-flourish { filter: grayscale(1); }
+
+/* ---------- music button ---------- */
+.music-btn { border-color: rgba(108,101,115,.5); background: rgba(240,238,244,.8); color: #4a4253; box-shadow: 0 2px 8px rgba(35,22,38,.25); }

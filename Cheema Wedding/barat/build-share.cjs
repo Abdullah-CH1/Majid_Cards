@@ -3,8 +3,9 @@ const path = require("node:path");
 
 const output = path.join(__dirname, "dist");
 fs.cpSync(path.join(__dirname, "public"), output, { recursive: true });
+// The address guests are sent (vercel.json: build.env.SITE_HOST); the link preview must point at exactly that address.
 const host = process.env.VERCEL_ENV === "production"
-  ? process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL
+  ? process.env.SITE_HOST || process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL
   : process.env.VERCEL_URL;
 if (host) {
   const page = path.join(output, "index.html");
