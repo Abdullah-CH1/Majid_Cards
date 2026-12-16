@@ -28,7 +28,7 @@
   dir.textContent = C.directionsLabel || "Get directions";
   dir.href = "https://www.google.com/maps/dir/?api=1&destination=" +
     encodeURIComponent(C.mapsDestination || [C.venue, C.place].filter(Boolean).join(", "));
-  $("#photo").src = C.photo || "assets/card/pairs-reveal.webp";
+  $("#photo").src = C.photo || "assets/card/red-thread-reveal.webp";
 
   // ---------- fullscreen / browser-bar / edge-swipe suppression ----------
   // Hide the mobile address bar by nudging the scroll position after load.

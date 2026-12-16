@@ -43,7 +43,7 @@ window.INVITE = {
 
   // scratch-to-reveal photo
   scratchText: "Scratch to reveal",
-  photo: "assets/card/pairs-reveal.webp",
+  photo: "assets/card/red-thread-reveal.webp",
 
   // location
   locationTitle: "Location",

@@ -1,7 +1,7 @@
 """The picture under the scratch foil: the heart-shaped calligraphy of Qur'an 78:8, "And We created you in pairs".
 
-    python tools/build_reveal.py barat            gold on black
     python tools/build_reveal.py walima-silver    silver on deep plum        (needs: pip install playwright pillow numpy opencv-python)
+    python tools/build_reveal.py barat            gold on black - not in use: the Barat keeps its red-thread picture
 
 The lettering is traced from tools/reveal-source.png (the picture the family chose; it is small, so the
 letter shapes are lifted from it as a clean mask and never redrawn), given a foil finish and set in the
