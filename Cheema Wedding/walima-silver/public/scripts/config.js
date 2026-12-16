@@ -41,8 +41,7 @@ window.INVITE = {
   countdownTitle: "Countdown",
   seeYouSoon: "See you soon!",
 
-  // the quiet piano behind the page, from the tap on the seal: Debussy, Clair de lune (played by Laurens Goedhart)
-  music: "assets/music/clair-de-lune.mp3",
+  // music: none named here, so the soft chime melody plays from the tap on the seal
 
   // scratch-to-reveal photo
   scratchText: "Scratch to reveal",

@@ -117,21 +117,12 @@
   })();
 
   // ---------- music ----------
-  // A quiet piano recording (config.js: music) starts with the tap on the seal and repeats. The round button in the
-  // corner turns it off and on, and it stops by itself while the page is in the background.
-  const music = document.createElement("audio"), musicBtn = document.createElement("button");
+  // From the tap on the seal. With a recording named in config.js (music) that recording plays quietly and repeats;
+  // without one, the soft chime melody below plays. Either is silent while the page is in the background.
+  const music = document.createElement("audio");
   let musicWanted = false, musicFade = 0;
   music.id = "music"; music.loop = true; music.preload = "none";
-  if (C.music) music.src = C.music;
-  musicBtn.id = "musicBtn"; musicBtn.type = "button"; musicBtn.className = "music-btn"; musicBtn.hidden = true;
-  musicBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="mb-wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="mb-off" d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
-  document.body.append(music, musicBtn);
-  function showMusic() {
-    const on = !music.paused;
-    musicBtn.classList.toggle("muted", !on);
-    musicBtn.setAttribute("aria-pressed", String(on));
-    musicBtn.setAttribute("aria-label", on ? "Turn the music off" : "Turn the music on");
-  }
+  if (C.music) { music.src = C.music; document.body.append(music); }
   function playMusic(fadeMs) {                 // comes in softly (an iPhone plays at the level of the recording itself, which is quiet)
     cancelAnimationFrame(musicFade);
     const t0 = performance.now();
@@ -139,17 +130,47 @@
     music.volume = 0;
     return music.play().then(ramp, () => { music.volume = 1; });
   }
-  function startMusic() {
-    if (!C.music || musicWanted) return;
-    musicWanted = true; musicBtn.hidden = false;
-    playMusic(2500);
+  const AudioEngine = window.AudioContext || window.webkitAudioContext;
+  const melody = [293.66, 440, 369.99, 440, 329.63, 493.88, 392, 493.88, 349.23, 440, 392, 329.63, 293.66, 369.99, 440, 369.99];
+  let audioCtx, master, beat, step = 0;
+  function chime() {
+    if (document.hidden || audioCtx.state !== "running") return;
+    const t = audioCtx.currentTime, f = melody[step % melody.length];
+    function tone(type, frequency, peak, duration) {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.value = frequency;
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + .03);
+      g.gain.exponentialRampToValueAtTime(.0001, t + duration);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + duration + .05);
+      o.onended = () => { o.disconnect(); g.disconnect(); };
+    }
+    tone("sine", f, .16, 1.8);
+    if (step % 4 === 0) tone("triangle", f / 2, .05, 2.1);
+    step++;
   }
-  music.addEventListener("play", showMusic); music.addEventListener("pause", showMusic);
-  musicBtn.addEventListener("click", () => { musicWanted = music.paused; if (musicWanted) playMusic(500); else music.pause(); });
-  document.addEventListener("visibilitychange", () => { if (document.hidden) music.pause(); else if (musicWanted) playMusic(500); });
-  window.addEventListener("pagehide", () => music.pause());
-  window.addEventListener("load", () => { if (C.music) music.preload = "auto"; });   // ready to start the moment the seal is tapped
-  showMusic();
+  async function startChime() {
+    if (!AudioEngine) return;
+    clearInterval(beat);
+    try {
+      if (!audioCtx) {
+        audioCtx = new AudioEngine(); master = audioCtx.createGain();
+        master.gain.value = .15; master.connect(audioCtx.destination);
+      }
+      await audioCtx.resume();
+      chime(); beat = setInterval(chime, 520);
+    } catch { /* no sound on this device: the invitation opens all the same */ }
+  }
+  function startMusic() {
+    if (musicWanted) return;
+    musicWanted = true;
+    if (C.music) playMusic(2500); else startChime();
+  }
+  if (C.music) {
+    document.addEventListener("visibilitychange", () => { if (document.hidden) music.pause(); else if (musicWanted) playMusic(500); });
+    window.addEventListener("pagehide", () => music.pause());
+    window.addEventListener("load", () => { music.preload = "auto"; });   // ready to start the moment the seal is tapped
+  }
 
   // ---------- opening sequence ----------
   const op = $("#opening");

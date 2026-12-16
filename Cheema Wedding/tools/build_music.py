@@ -1,4 +1,6 @@
-"""The quiet piano behind each card (it starts with the tap on the seal; scripts/invite.js plays it).
+"""The quiet piano behind the Barat card (it starts with the tap on the seal; scripts/invite.js plays it).
+The Walima has no recording: it plays the soft chime melody built into scripts/invite.js. Its piano piece
+(Clair de lune) is kept here, switched off, in case it is wanted again.
 
     python tools/build_music.py            (needs ffmpeg on the PATH and: pip install numpy; re-runnable)
 
@@ -24,8 +26,9 @@ LEVEL = -20.0            # LUFS: background level (ordinary music is about -14)
 TRACKS = [
     dict(card="barat", out="prelude-in-c.mp3", even=0,
          title="File:Kimiko Ishizaka - Bach - Well-Tempered Clavier, Book 1 - 01 Prelude No. 1 in C major, BWV 846.ogg"),
-    dict(card="walima-silver", out="clair-de-lune.mp3", even=.55,
-         title="File:Clair de lune (Claude Debussy) Suite bergamasque.ogg"),
+    # not in use (the Walima plays the chime melody in scripts/invite.js); uncomment to make it again
+    # dict(card="walima-silver", out="clair-de-lune.mp3", even=.55,
+    #      title="File:Clair de lune (Claude Debussy) Suite bergamasque.ogg"),
 ]
 
 def run(*a): return subprocess.run(a, capture_output=True)

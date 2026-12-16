@@ -456,18 +456,3 @@ body { background: radial-gradient(ellipse at 50% 30%, #f9f4e9, #cbb798 85%) fix
 .end-note { position: relative; font-family: "Alex Brush", "Pinyon Script", cursive; font-size: calc(var(--u) * 6.4); line-height: 1.35; color: #4a331c; text-wrap: balance; }
 .end-note.reveal { transition-delay: .15s; }
 .end-flourish { display: block; width: 62%; max-width: 340px; margin: calc(var(--u) * 5) auto 0; transition-delay: .3s; }
-
-/* ============ music on / off (scripts/invite.js) ============ */
-.music-btn { position: fixed; z-index: 20; right: max(14px, calc(50% - var(--col) / 2 + 14px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-  width: 40px; height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
-  border: 1px solid rgba(138,106,60,.45); background: rgba(250,244,232,.8); color: #6b5230;
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 2px 8px rgba(60,40,15,.22);
-  -webkit-tap-highlight-color: transparent; animation: musicIn .7s ease both; }
-.music-btn[hidden] { display: none; }
-.music-btn svg { display: block; width: 20px; height: 20px; }
-.music-btn .mb-off { display: none; }
-.music-btn.muted .mb-wave { display: none; }
-.music-btn.muted .mb-off { display: block; }
-.music-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-@keyframes musicIn { from { opacity: 0; transform: scale(.8); } }
-@media (prefers-reduced-motion: reduce) { .music-btn { animation: none; } }
